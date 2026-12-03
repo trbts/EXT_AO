@@ -73,6 +73,11 @@ dialog form>div{display:flex;flex-direction:row-reverse;gap:8px;justify-content:
 .auth .card{padding:28px}
 .alt{background:none;border:0;color:var(--ac);cursor:pointer;text-decoration:underline;padding:0;margin-right:14px}
 .msg{color:var(--er);font-size:.85rem;min-height:20px;margin:-4px 0 10px}
+.rk{grid-column:1/-1}
+.tot{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.tot div{background:#fff;border:1px solid var(--ln);border-radius:8px;padding:10px 14px}
+.tot small{color:var(--mut)}.tot b{display:block;font-size:1.7rem;line-height:1.2}
+@media(min-width:761px){.rk td:nth-child(n+3),.rk th:nth-child(n+3){text-align:right}}
 </style>
 </head>
 <body>
@@ -104,6 +109,17 @@ dialog form>div{display:flex;flex-direction:row-reverse;gap:8px;justify-content:
 </section>
 
 <main class="wrap" id="app" hidden>
+  <section class="card rk" id="rank">
+    <div class="bar"><h2 style="margin:0">Ranking de notas por usuário</h2>
+      <div class="tabs" id="rtabs" style="margin:0"><button data-r="emitidas">Emitidas</button><button data-r="canceladas">Removidas</button><button data-r="validas">Válidas</button></div></div>
+    <div class="tot"><div><small>Emitidas</small><b id="te">0</b></div><div><small>Removidas</small><b id="tr">0</b></div><div><small>Válidas</small><b id="tv">0</b></div></div>
+    <div class="tw"><table>
+      <thead><tr><th>#</th><th>Usuário</th><th>Emitidas</th><th>Removidas</th><th>Válidas</th></tr></thead>
+      <tbody id="rrows"></tbody></table></div>
+    <p class="hint" style="margin:10px 0 0">Válidas = emitidas − removidas. Só conta nota emitida de fato (campos obrigatórios preenchidos) e cancelamento confirmado.</p>
+    <button class="btn sec" id="rmais" hidden style="margin-top:8px"></button>
+  </section>
+
   <aside class="card">
     <h2>Gerar senhas</h2>
     <form id="gen">
@@ -218,11 +234,29 @@ const lic=c=>doc(db,'licencas',c);
 function iniciarLista(){unsubLic=onSnapshot(collection(db,'licencas'),s=>{L=s.docs.map(d=>({codigo:d.id,...d.data()}));render()},err=>toast(msgErro(err),1))}
 const criar=({codigo,nome,dias})=>runTransaction(db,async t=>{ // garante que o código não existe
   const r=lic(codigo);if((await t.get(r)).exists())return false;
-  t.set(r,{nome,dias,criado_em:Date.now(),ativado_em:null,expira_em:null,bloqueado:false,dispositivo:null});return true});
+  t.set(r,{nome,dias,criado_em:Date.now(),ativado_em:null,expira_em:null,bloqueado:false,dispositivo:null,emitidas:0,canceladas:0});return true});
 
+let rkOrd='emitidas',rkTodos=false;
+const nEmit=l=>l.emitidas||0,nCanc=l=>l.canceladas||0,nVal=l=>Math.max(0,nEmit(l)-nCanc(l));
+function renderRank(){
+  const v={emitidas:nEmit,canceladas:nCanc,validas:nVal}[rkOrd];
+  const arr=[...L].sort((a,b)=>v(b)-v(a)||nEmit(b)-nEmit(a)||(a.nome||'').localeCompare(b.nome||''));
+  const soma=f=>arr.reduce((s,l)=>s+f(l),0).toLocaleString('pt-BR');
+  $('#te').textContent=soma(nEmit);$('#tr').textContent=soma(nCanc);$('#tv').textContent=soma(nVal);
+  document.querySelectorAll('[data-r]').forEach(b=>b.classList.toggle('on',b.dataset.r===rkOrd));
+  $('#rrows').innerHTML=arr.slice(0,rkTodos?arr.length:10).map((l,i)=>`<tr>
+    <td data-l="Posição">${i+1}º</td>
+    <td data-l="Usuário">${esc(l.nome)||'—'}<small class="tk">${esc(l.codigo)}</small></td>
+    <td data-l="Emitidas">${nEmit(l)}</td><td data-l="Removidas">${nCanc(l)}</td><td data-l="Válidas"><b>${nVal(l)}</b></td></tr>`).join('')
+    ||'<tr class="vz"><td colspan="5">Nenhuma licença cadastrada.</td></tr>';
+  $('#rmais').hidden=arr.length<=10;$('#rmais').textContent=rkTodos?'Mostrar só os 10 primeiros':`Mostrar todos (${arr.length})`;
+}
+$('#rtabs').onclick=e=>{const b=e.target.closest('[data-r]');if(b){rkOrd=b.dataset.r;renderRank()}};
+$('#rmais').onclick=()=>{rkTodos=!rkTodos;renderRank()};
 function validade(l,n){if(!l.expira_em)return`${l.dias} dia(s)<small>começa no 1º uso</small>`;
   const d=Math.ceil((l.expira_em-n)/DIA);return`${fmt(l.expira_em)}<small>${d>=0?`faltam ${d} dia(s)`:`venceu há ${-d} dia(s)`}</small>`}
 function render(){
+  renderRank();
   const n=Date.now(),c={todos:L.length,ativo:0,expirado:0,bloqueado:0};L.forEach(l=>c[status(l,n)]++);
   document.querySelectorAll('[data-f]').forEach(b=>{b.classList.toggle('on',b.dataset.f===flt);b.querySelector('b').textContent=c[b.dataset.f]});
   const rows=L.filter(l=>(flt==='todos'||status(l,n)===flt)&&`${l.codigo} ${l.nome||''}`.toLowerCase().includes(q)).sort((a,b)=>b.criado_em-a.criado_em);
