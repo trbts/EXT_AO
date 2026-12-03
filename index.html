@@ -17,7 +17,7 @@ h1{margin:0;font-size:1.35rem;font-weight:600;letter-spacing:-.01em}
 h1 small{display:block;font-size:.8rem;font-weight:400;color:var(--mut)}
 h2{margin:0 0 14px;font-size:1.05rem}
 .wrap{max-width:1200px;margin:0 auto;padding:24px clamp(16px,4vw,40px) 60px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:960px){.wrap{grid-template-columns:320px minmax(0,1fr);align-items:start}}
+@media(min-width:1180px){.wrap{grid-template-columns:320px minmax(0,1fr);align-items:start}}
 .card{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:20px}
 label{display:block;font-size:.85rem;font-weight:500;margin:0 0 4px}
 input{width:100%;padding:9px 11px;border:1px solid #B9C2B6;border-radius:6px;background:#fff;margin-bottom:14px}
@@ -74,6 +74,14 @@ dialog form>div{display:flex;flex-direction:row-reverse;gap:8px;justify-content:
 .alt{background:none;border:0;color:var(--ac);cursor:pointer;text-decoration:underline;padding:0;margin-right:14px}
 .msg{color:var(--er);font-size:.85rem;min-height:20px;margin:-4px 0 10px}
 .rk{grid-column:1/-1}
+.shell{display:grid;grid-template-columns:210px minmax(0,1fr);max-width:1440px;margin:0 auto;align-items:start}
+.side{position:sticky;top:0;display:flex;flex-direction:column;gap:6px;padding:24px 14px;border-right:1px solid var(--ln);min-height:calc(100vh - 72px)}
+.side button{display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;background:none;border:0;border-radius:8px;padding:10px 12px;font-weight:500;color:var(--mut)}
+.side button:hover{background:var(--okb);color:var(--ink)}
+.side button.on{background:var(--ink);color:#fff}
+.conteudo{padding:24px clamp(16px,3vw,32px) 60px;min-width:0}
+.conteudo .wrap{padding:0;margin:0;max-width:none}
+@media(max-width:760px){.shell{grid-template-columns:minmax(0,1fr)}.side{position:static;flex-direction:row;min-height:0;border-right:0;border-bottom:1px solid var(--ln);padding:10px 16px}.side button{flex:1;justify-content:center}}
 .tot{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
 .tot div{background:#fff;border:1px solid var(--ln);border-radius:8px;padding:10px 14px}
 .tot small{color:var(--mut)}.tot b{display:block;font-size:1.7rem;line-height:1.2}
@@ -108,7 +116,13 @@ dialog form>div{display:flex;flex-direction:row-reverse;gap:8px;justify-content:
   </div>
 </section>
 
-<main class="wrap" id="app" hidden>
+<div class="shell" id="app" hidden>
+  <nav class="side" aria-label="Seções do painel">
+    <button type="button" data-v="ranking"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Ranking</button>
+    <button type="button" data-v="senhas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg>Gerar senhas</button>
+  </nav>
+  <main class="conteudo">
+    <div id="v-ranking">
   <section class="card rk" id="rank">
     <div class="bar"><h2 style="margin:0">Ranking de notas por usuário</h2>
       <div class="tabs" id="rtabs" style="margin:0"><button data-r="emitidas">Emitidas</button><button data-r="canceladas">Removidas</button><button data-r="validas">Válidas</button></div></div>
@@ -120,7 +134,9 @@ dialog form>div{display:flex;flex-direction:row-reverse;gap:8px;justify-content:
     <button class="btn sec" id="rmais" hidden style="margin-top:8px"></button>
   </section>
 
-  <aside class="card">
+  </div>
+    <div id="v-senhas" class="wrap" hidden>
+<aside class="card">
     <h2>Gerar senhas</h2>
     <form id="gen">
       <label for="nome">Usuário / identificação</label>
@@ -152,7 +168,10 @@ dialog form>div{display:flex;flex-direction:row-reverse;gap:8px;justify-content:
       <tbody id="rows"></tbody>
     </table></div>
   </section>
-</main>
+
+    </div>
+  </main>
+</div>
 
 <dialog id="dlg"><form method="dialog">
   <h2 id="dt"></h2><p id="dm"></p>
@@ -300,6 +319,17 @@ $('#gen').onsubmit=async e=>{e.preventDefault();
 $('#lista').onclick=e=>{const s=e.target.closest('[data-c]');if(s)copiar(s.dataset.c)};
 $('#copall').onclick=()=>copiar([...document.querySelectorAll('#lista [data-c]')].map(s=>s.dataset.c).join('\n'));
 setInterval(()=>{if(L.length)render()},60000);
+
+// ---------- Abas da barra lateral ----------
+const VISTAS=['ranking','senhas'];
+function irPara(v){
+  if(!VISTAS.includes(v))v='ranking';
+  VISTAS.forEach(x=>$('#v-'+x).hidden=x!==v);
+  document.querySelectorAll('[data-v]').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
+}
+document.querySelector('.side').onclick=e=>{const b=e.target.closest('[data-v]');if(b){history.replaceState(null,'','#'+b.dataset.v);irPara(b.dataset.v)}};
+addEventListener('hashchange',()=>irPara(location.hash.slice(1)));
+irPara(location.hash.slice(1));
 </script>
 </body>
 </html>
