@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chaveiro – Licenças da extensão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EDF0EA;--sf:#FAFBF8;--ink:#17231D;--mut:#5E6B63;--ln:#D5DBD1;--ac:#1E6B52;--acd:#154D3B;--wr:#8A5A10;--wrb:#F5E7CC;--er:#A8362B;--erb:#F4DAD6;--okb:#DDEEE5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #E0A526;outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px clamp(16px,4vw,40px);border-bottom:1px solid var(--ln)}
+h1{margin:0;font-size:1.35rem;font-weight:600;letter-spacing:-.01em}
+h1 small{display:block;font-size:.8rem;font-weight:400;color:var(--mut)}
+h2{margin:0 0 14px;font-size:1.05rem}
+.wrap{max-width:1200px;margin:0 auto;padding:24px clamp(16px,4vw,40px) 60px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.wrap{grid-template-columns:320px minmax(0,1fr);align-items:start}}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:20px}
+label{display:block;font-size:.85rem;font-weight:500;margin:0 0 4px}
+input{width:100%;padding:9px 11px;border:1px solid #B9C2B6;border-radius:6px;background:#fff;margin-bottom:14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{cursor:pointer;border:1px solid var(--ac);background:var(--ac);color:#fff;border-radius:6px;padding:9px 14px;font-weight:500}
+.btn:hover{background:var(--acd)}
+.btn.sec{background:transparent;color:var(--ac)}
+.btn.sec:hover{background:var(--okb)}
+.full{width:100%}
+.hint{font-size:.8rem;color:var(--mut);margin:-6px 0 14px}
+#novas{margin-top:18px;border-top:1px dashed var(--ln);padding-top:14px}
+#novas[hidden]{display:none}
+.tk{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:500;letter-spacing:.04em}
+#novas .tk{display:block;padding:7px 10px;margin-bottom:6px;background:#fff;border:1px solid var(--ln);border-left:4px solid var(--ac);border-radius:4px;font-size:1rem;cursor:pointer}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tabs button{cursor:pointer;background:var(--sf);border:1px solid var(--ln);border-radius:999px;padding:6px 14px}
+.tabs button b{margin-left:6px;font-weight:600}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.bar input{max-width:260px;margin:0}
+.tw{overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:.8rem;color:var(--mut);font-weight:500;padding:8px 10px;border-bottom:2px solid var(--ln)}
+td{padding:12px 10px;border-bottom:1px solid var(--ln);vertical-align:top}
+td small{display:block;color:var(--mut)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:.82rem;font-weight:500}
+.pill:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.pill.ativo{background:var(--okb);color:var(--acd)}
+.pill.expirado{background:var(--wrb);color:var(--wr)}
+.pill.bloqueado{background:var(--erb);color:var(--er)}
+.acts{display:flex;flex-wrap:wrap;gap:4px}
+.acts button{cursor:pointer;border:1px solid var(--ln);background:#fff;border-radius:5px;padding:3px 9px;font-size:.82rem}
+.acts button:hover{border-color:var(--ac)}
+.acts .del{color:var(--er)}
+.cp{cursor:pointer;background:none;border:0;padding:0}
+.vz td{text-align:center;color:var(--mut);padding:36px}
+@media(max-width:760px){
+ thead{display:none}
+ tr{display:block;border:1px solid var(--ln);border-radius:8px;margin-bottom:12px;background:#fff;padding:6px 4px}
+ td{display:flex;justify-content:space-between;gap:12px;border:0;padding:6px 10px;text-align:right}
+ td:before{content:attr(data-l);color:var(--mut);font-size:.82rem;text-align:left}
+ .acts{justify-content:flex-end}
+}
+dialog{border:1px solid var(--ln);border-radius:10px;padding:22px;width:min(92vw,400px);background:var(--sf);color:var(--ink)}
+dialog::backdrop{background:rgba(23,35,29,.45)}
+dialog form>div{display:flex;flex-direction:row-reverse;gap:8px;justify-content:flex-start}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+#toast.on{opacity:1}#toast.er{background:var(--er)}
+.modo{font-size:.8rem;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+[hidden]{display:none!important}
+.auth{max-width:400px;margin:8vh auto;padding:0 16px}
+.auth .card{padding:28px}
+.alt{background:none;border:0;color:var(--ac);cursor:pointer;text-decoration:underline;padding:0;margin-right:14px}
+.msg{color:var(--er);font-size:.85rem;min-height:20px;margin:-4px 0 10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Chaveiro<small>Licenças da extensão EXT. AO</small></h1>
+  <div style="display:flex;gap:12px;align-items:center"><span class="modo" id="quem"></span><button class="btn sec" id="sair" hidden>Sair</button></div>
+</header>
+
+<section id="auth" class="auth" hidden>
+  <div class="card">
+    <h2 id="at">Entrar</h2>
+    <form id="fa">
+      <label for="em">E-mail</label><input id="em" type="email" required autocomplete="email">
+      <label for="pw">Senha</label><input id="pw" type="password" required minlength="6" autocomplete="current-password">
+      <div id="cfw" hidden><label for="pw2">Confirmar senha</label><input id="pw2" type="password" autocomplete="new-password"></div>
+      <div class="msg" id="am" role="alert"></div>
+      <button class="btn full" id="ab">Entrar</button>
+    </form>
+    <p class="hint" style="margin:16px 0 0"><button class="alt" id="troca" type="button">Criar conta</button><button class="alt" id="esq" type="button">Esqueci a senha</button></p>
+  </div>
+</section>
+
+<section id="espera" class="auth" hidden>
+  <div class="card">
+    <h2>Aguardando liberação</h2>
+    <p>Sua conta foi criada com o perfil <b>user</b>. Peça ao administrador para liberar o acesso; esta tela atualiza sozinha quando isso acontecer.</p>
+    <button class="btn sec full" id="sair2">Sair</button>
+  </div>
+</section>
+
+<main class="wrap" id="app" hidden>
+  <aside class="card">
+    <h2>Gerar senhas</h2>
+    <form id="gen">
+      <label for="nome">Usuário / identificação</label>
+      <input id="nome" maxlength="60" placeholder="Ex.: Maria – Contabilidade">
+      <div class="row2">
+        <div><label for="dias">Validade (dias)</label><input id="dias" type="number" min="1" max="3650" value="30" required></div>
+        <div><label for="qtd">Quantidade</label><input id="qtd" type="number" min="1" max="50" value="1" required></div>
+      </div>
+      <p class="hint">Os dias começam a contar no primeiro uso da senha na extensão.</p>
+      <button class="btn full" id="gbtn">Gerar</button>
+    </form>
+    <div id="novas" hidden>
+      <h2>Novas senhas <small class="modo">(clique para copiar)</small></h2>
+      <div id="lista"></div>
+      <button class="btn sec full" id="copall">Copiar todas</button>
+    </div>
+  </aside>
+
+  <section class="card">
+    <div class="tabs" id="tabs">
+      <button data-f="todos">Todas<b>0</b></button>
+      <button data-f="ativo">Ativas<b>0</b></button>
+      <button data-f="expirado">Expiradas<b>0</b></button>
+      <button data-f="bloqueado">Bloqueadas<b>0</b></button>
+    </div>
+    <div class="bar"><h2 style="margin:0">Senhas emitidas</h2><input id="busca" type="search" placeholder="Buscar código ou usuário" aria-label="Buscar"></div>
+    <div class="tw"><table>
+      <thead><tr><th>Código</th><th>Usuário</th><th>Criada em</th><th>Validade</th><th>Status</th><th>Ações</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+</main>
+
+<dialog id="dlg"><form method="dialog">
+  <h2 id="dt"></h2><p id="dm"></p>
+  <input id="di" type="number" min="1" max="3650" hidden aria-label="Dias">
+  <div><button class="btn" value="ok">Confirmar</button><button class="btn sec" value="cancel" formnovalidate>Cancelar</button></div>
+</form></dialog>
+<div id="toast" role="status"></div>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,doc,setDoc,updateDoc,deleteDoc,onSnapshot,collection,runTransaction,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={
+  apiKey:"AIzaSyCv3CordiM8sAn2FzTgYkEKerb85xw_eIA",
+  authDomain:"extao-aa7b9.firebaseapp.com",
+  projectId:"extao-aa7b9",
+  storageBucket:"extao-aa7b9.firebasestorage.app",
+  messagingSenderId:"472347334756",
+  appId:"1:472347334756:web:56da3843b771d2eacde771"
+};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+
+const $=s=>document.querySelector(s),DIA=864e5;
+const ALF='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sem 0/O/1/I; 256%32=0 => sem viés
+const gerar=()=>{const b=crypto.getRandomValues(new Uint8Array(12));return[0,4,8].map(i=>[...b.slice(i,i+4)].map(x=>ALF[x%32]).join('')).join('-')};
+const status=(l,n=Date.now())=>l.bloqueado?'bloqueado':(l.expira_em&&l.expira_em<n)?'expirado':'ativo';
+const fmt=t=>new Date(t).toLocaleDateString('pt-BR');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MSG={'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'E-mail ou senha incorretos.',
+ 'auth/email-already-in-use':'Este e-mail já está cadastrado.','auth/weak-password':'A senha deve ter pelo menos 6 caracteres.','auth/invalid-email':'E-mail inválido.',
+ 'auth/too-many-requests':'Muitas tentativas. Aguarde um pouco e tente de novo.','auth/network-request-failed':'Sem conexão com a internet.',
+ 'auth/operation-not-allowed':'Login por e-mail/senha não está ativado no Firebase.','permission-denied':'Sem permissão. Confira as regras do Firestore e o perfil adm.'};
+const msgErro=e=>MSG[e.code]||MSG[(e.code||'').replace('firestore/','')]||e.message||'Erro inesperado.';
+
+// ---------- UI comum ----------
+function toast(t,er){const e=$('#toast');e.textContent=t;e.className='on'+(er?' er':'');clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',3000)}
+async function copiar(t){try{await navigator.clipboard.writeText(t);toast('Copiado')}catch{toast('Não foi possível copiar',1)}}
+function ask(t,m,inp){return new Promise(r=>{const d=$('#dlg'),i=$('#di');$('#dt').textContent=t;$('#dm').textContent=m;i.hidden=!inp;if(inp)i.value=inp;
+  d.onclose=()=>r(d.returnValue==='ok'?(inp?Math.max(1,Math.floor(+i.value)||0):true):null);d.showModal()})}
+const mostrar=x=>{['auth','espera','app'].forEach(i=>$('#'+i).hidden=i!==x)};
+
+// ---------- Login / cadastro ----------
+let modo='entrar';
+function setModo(m){modo=m;const e=m==='entrar';$('#at').textContent=e?'Entrar':'Criar conta';$('#ab').textContent=e?'Entrar':'Cadastrar';
+  $('#cfw').hidden=e;$('#pw2').required=!e;$('#pw').autocomplete=e?'current-password':'new-password';$('#troca').textContent=e?'Criar conta':'Já tenho conta';$('#am').textContent=''}
+$('#troca').onclick=()=>setModo(modo==='entrar'?'cadastro':'entrar');
+$('#fa').onsubmit=async e=>{e.preventDefault();
+  const em=$('#em').value.trim(),pw=$('#pw').value;$('#am').textContent='';
+  if(modo==='cadastro'&&pw!==$('#pw2').value){$('#am').textContent='As senhas não conferem.';return}
+  $('#ab').disabled=true;
+  try{await(modo==='entrar'?signInWithEmailAndPassword(auth,em,pw):createUserWithEmailAndPassword(auth,em,pw))}
+  catch(err){$('#am').textContent=msgErro(err)}
+  $('#ab').disabled=false};
+$('#esq').onclick=async()=>{const em=$('#em').value.trim();if(!em){$('#am').textContent='Informe o e-mail no campo acima.';return}
+  try{await sendPasswordResetEmail(auth,em);toast('Se o e-mail existir, enviamos o link para redefinir a senha')}catch(err){$('#am').textContent=msgErro(err)}};
+$('#sair').onclick=$('#sair2').onclick=()=>signOut(auth);
+
+// ---------- Sessão e perfil (users/{uid}.role) ----------
+let unsubUser=null,unsubLic=null;
+const pararLista=()=>{if(unsubLic){unsubLic();unsubLic=null}};
+onAuthStateChanged(auth,user=>{
+  if(unsubUser){unsubUser();unsubUser=null}pararLista();L=[];
+  $('#sair').hidden=!user;$('#quem').textContent=user?user.email:'';
+  if(!user){mostrar('auth');return}
+  const ref=doc(db,'users',user.uid);
+  unsubUser=onSnapshot(ref,async snap=>{
+    if(!snap.exists()){ // 1º acesso: perfil sempre nasce como 'user'
+      try{await setDoc(ref,{email:user.email,role:'user',criado_em:serverTimestamp()})}catch(err){toast(msgErro(err),1)}
+      return}
+    if(snap.data().role==='adm'){mostrar('app');if(!unsubLic)iniciarLista()}
+    else{pararLista();mostrar('espera')}
+  },err=>toast(msgErro(err),1));
+});
+
+// ---------- Licenças (Firestore: licencas/{codigo}) ----------
+let L=[],flt='todos',q='';
+const lic=c=>doc(db,'licencas',c);
+function iniciarLista(){unsubLic=onSnapshot(collection(db,'licencas'),s=>{L=s.docs.map(d=>({codigo:d.id,...d.data()}));render()},err=>toast(msgErro(err),1))}
+const criar=({codigo,nome,dias})=>runTransaction(db,async t=>{ // garante que o código não existe
+  const r=lic(codigo);if((await t.get(r)).exists())return false;
+  t.set(r,{nome,dias,criado_em:Date.now(),ativado_em:null,expira_em:null,bloqueado:false,dispositivo:null});return true});
+
+function validade(l,n){if(!l.expira_em)return`${l.dias} dia(s)<small>começa no 1º uso</small>`;
+  const d=Math.ceil((l.expira_em-n)/DIA);return`${fmt(l.expira_em)}<small>${d>=0?`faltam ${d} dia(s)`:`venceu há ${-d} dia(s)`}</small>`}
+function render(){
+  const n=Date.now(),c={todos:L.length,ativo:0,expirado:0,bloqueado:0};L.forEach(l=>c[status(l,n)]++);
+  document.querySelectorAll('[data-f]').forEach(b=>{b.classList.toggle('on',b.dataset.f===flt);b.querySelector('b').textContent=c[b.dataset.f]});
+  const rows=L.filter(l=>(flt==='todos'||status(l,n)===flt)&&`${l.codigo} ${l.nome||''}`.toLowerCase().includes(q)).sort((a,b)=>b.criado_em-a.criado_em);
+  const nome={ativo:'Ativa',expirado:'Expirada',bloqueado:'Bloqueada'};
+  $('#rows').innerHTML=rows.map(l=>{const s=status(l,n),k=esc(l.codigo);return`<tr>
+   <td data-l="Código"><button class="cp tk" data-a="copiar" data-c="${k}" title="Copiar">${k}</button></td>
+   <td data-l="Usuário">${esc(l.nome)||'—'}${l.dispositivo?'<small>vinculada a 1 computador</small>':''}</td>
+   <td data-l="Criada em">${fmt(l.criado_em)}</td>
+   <td data-l="Validade" style="text-align:inherit">${validade(l,n)}</td>
+   <td data-l="Status"><span class="pill ${s}">${nome[s]}</span></td>
+   <td data-l="Ações"><div class="acts">
+     <button data-a="${l.bloqueado?'desbloquear':'bloquear'}" data-c="${k}">${l.bloqueado?'Desbloquear':'Bloquear'}</button>
+     <button data-a="renovar" data-c="${k}">Renovar</button>
+     ${l.dispositivo?`<button data-a="liberar" data-c="${k}">Liberar PC</button>`:''}
+     <button class="del" data-a="excluir" data-c="${k}">Excluir</button></div></td></tr>`}).join('')
+   ||'<tr class="vz"><td colspan="6">Nenhuma senha encontrada.</td></tr>';
+}
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-f]');if(b){flt=b.dataset.f;render()}};
+$('#busca').oninput=e=>{q=e.target.value.trim().toLowerCase();render()};
+$('#rows').onclick=async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,c=b.dataset.c;
+  try{
+    if(a==='copiar')return copiar(c);
+    if(a==='excluir'){if(!await ask('Excluir senha',`A senha ${c} será removida e perderá o acesso imediatamente.`))return;await deleteDoc(lic(c));toast('Senha excluída')}
+    else if(a==='renovar'){const d=await ask('Renovar senha','Quantos dias adicionar?',30);if(!d)return;
+      const l=L.find(x=>x.codigo===c),n=Date.now();
+      await updateDoc(lic(c),{dias:l.dias+d,expira_em:l.expira_em?Math.max(l.expira_em,n)+d*DIA:null});toast(`+${d} dia(s) adicionados`)}
+    else if(a==='bloquear'){if(!await ask('Bloquear senha',`${c} deixará de funcionar na próxima verificação.`))return;await updateDoc(lic(c),{bloqueado:true});toast('Senha bloqueada')}
+    else if(a==='desbloquear'){await updateDoc(lic(c),{bloqueado:false});toast('Senha desbloqueada')}
+    else if(a==='liberar'){await updateDoc(lic(c),{dispositivo:null});toast('Computador desvinculado')}
+  }catch(err){toast(msgErro(err),1)}
+};
+$('#gen').onsubmit=async e=>{e.preventDefault();
+  const qtd=Math.min(50,Math.max(1,+$('#qtd').value|0)),dias=Math.max(1,+$('#dias').value|0),nome=$('#nome').value.trim();
+  const ok=[];$('#gbtn').disabled=true;
+  try{for(let i=0;i<qtd;i++)for(let t=0;t<5;t++){const codigo=gerar();if(await criar({codigo,nome,dias})){ok.push(codigo);break}}}
+  catch(err){toast(msgErro(err),1)}
+  $('#gbtn').disabled=false;
+  if(ok.length){$('#lista').innerHTML=ok.map(x=>`<span class="tk" data-c="${x}">${x}</span>`).join('');$('#novas').hidden=false;toast(`${ok.length} senha(s) gerada(s)`)}
+};
+$('#lista').onclick=e=>{const s=e.target.closest('[data-c]');if(s)copiar(s.dataset.c)};
+$('#copall').onclick=()=>copiar([...document.querySelectorAll('#lista [data-c]')].map(s=>s.dataset.c).join('\n'));
+setInterval(()=>{if(L.length)render()},60000);
+</script>
+</body>
+</html>
