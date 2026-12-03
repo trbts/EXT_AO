@@ -176,6 +176,7 @@ dialog form>div{display:flex;flex-direction:row-reverse;gap:8px;justify-content:
 <dialog id="dlg"><form method="dialog">
   <h2 id="dt"></h2><p id="dm"></p>
   <input id="di" type="number" min="1" max="3650" hidden aria-label="Dias">
+  <input id="dtx" maxlength="60" hidden aria-label="Nome do usuário" autocomplete="off">
   <div><button class="btn" value="ok">Confirmar</button><button class="btn sec" value="cancel" formnovalidate>Cancelar</button></div>
 </form></dialog>
 <div id="toast" role="status"></div>
@@ -210,7 +211,7 @@ const msgErro=e=>MSG[e.code]||MSG[(e.code||'').replace('firestore/','')]||e.mess
 // ---------- UI comum ----------
 function toast(t,er){const e=$('#toast');e.textContent=t;e.className='on'+(er?' er':'');clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',3000)}
 async function copiar(t){try{await navigator.clipboard.writeText(t);toast('Copiado')}catch{toast('Não foi possível copiar',1)}}
-function ask(t,m,inp){return new Promise(r=>{const d=$('#dlg'),i=$('#di');$('#dt').textContent=t;$('#dm').textContent=m;i.hidden=!inp;if(inp)i.value=inp;
+function ask(t,m,inp){return new Promise(r=>{const d=$('#dlg'),i=$('#di');$('#dt').textContent=t;$('#dm').textContent=m;i.hidden=!inp;$('#dtx').hidden=true;if(inp)i.value=inp;
   d.onclose=()=>r(d.returnValue==='ok'?(inp?Math.max(1,Math.floor(+i.value)||0):true):null);d.showModal()})}
 const mostrar=x=>{['auth','espera','app'].forEach(i=>$('#'+i).hidden=i!==x)};
 
@@ -272,6 +273,9 @@ function renderRank(){
 }
 $('#rtabs').onclick=e=>{const b=e.target.closest('[data-r]');if(b){rkOrd=b.dataset.r;renderRank()}};
 $('#rmais').onclick=()=>{rkTodos=!rkTodos;renderRank()};
+function askNome(atual){return new Promise(r=>{const d=$('#dlg'),i=$('#dtx');
+  $('#dt').textContent='Renomear usuário';$('#dm').textContent='Novo nome para esta senha:';$('#di').hidden=true;i.hidden=false;i.value=atual;
+  d.onclose=()=>{i.hidden=true;r(d.returnValue==='ok'?i.value:null)};d.showModal();i.select()})}
 function validade(l,n){if(!l.expira_em)return`${l.dias} dia(s)<small>começa no 1º uso</small>`;
   const d=Math.ceil((l.expira_em-n)/DIA);return`${fmt(l.expira_em)}<small>${d>=0?`faltam ${d} dia(s)`:`venceu há ${-d} dia(s)`}</small>`}
 function render(){
@@ -288,6 +292,7 @@ function render(){
    <td data-l="Status"><span class="pill ${s}">${nome[s]}</span></td>
    <td data-l="Ações"><div class="acts">
      <button data-a="${l.bloqueado?'desbloquear':'bloquear'}" data-c="${k}">${l.bloqueado?'Desbloquear':'Bloquear'}</button>
+     <button data-a="renomear" data-c="${k}">Renomear</button>
      <button data-a="renovar" data-c="${k}">Renovar</button>
      ${l.dispositivo?`<button data-a="liberar" data-c="${k}">Liberar PC</button>`:''}
      <button class="del" data-a="excluir" data-c="${k}">Excluir</button></div></td></tr>`}).join('')
@@ -300,6 +305,8 @@ $('#rows').onclick=async e=>{
   try{
     if(a==='copiar')return copiar(c);
     if(a==='excluir'){if(!await ask('Excluir senha',`A senha ${c} será removida e perderá o acesso imediatamente.`))return;await deleteDoc(lic(c));toast('Senha excluída')}
+    else if(a==='renomear'){const n=await askNome(L.find(x=>x.codigo===c)?.nome||'');if(n===null)return;
+      await updateDoc(lic(c),{nome:n.trim().slice(0,60)});toast('Nome atualizado')}
     else if(a==='renovar'){const d=await ask('Renovar senha','Quantos dias adicionar?',30);if(!d)return;
       const l=L.find(x=>x.codigo===c),n=Date.now();
       await updateDoc(lic(c),{dias:l.dias+d,expira_em:l.expira_em?Math.max(l.expira_em,n)+d*DIA:null});toast(`+${d} dia(s) adicionados`)}
