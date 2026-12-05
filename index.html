@@ -172,7 +172,20 @@ dialog form>div{display:flex;flex-direction:row-reverse;gap:8px;justify-content:
 .bkl li{display:flex;justify-content:space-between;gap:20px;padding:8px 0;border-bottom:1px dashed var(--ln2)}
 .bkl b{font-variant-numeric:tabular-nums}
 dialog.wide{width:min(94vw,520px)}
+dialog.wide form>div{display:block}
 dialog.wide form>div.bt{display:flex;flex-direction:row-reverse;gap:8px;justify-content:flex-start;margin-top:6px}
+.pill.neutro{background:#EEF1EB;color:var(--mut)}
+.pill{white-space:normal}
+mark{background:#FBE3A5;color:inherit;border-radius:3px;padding:0 2px}
+.dg{border:1px solid var(--ln);border-radius:12px;margin:14px 0;overflow:hidden;background:#fff}
+.dh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;background:#F8FAF6;border-bottom:1px solid var(--ln)}
+.dc{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.dcol{padding:14px 16px;border-right:1px solid var(--ln);display:flex;flex-direction:column;gap:10px;min-width:0}
+.dcol:last-child{border-right:0}
+.dn small{display:block;color:var(--mut);font-size:.8rem}
+.dt{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;flex:1}
+hr.sep{border:0;border-top:1px solid var(--ln);margin:28px 0 18px}
+#rs-det{margin-top:14px;max-width:520px}
 .btn.perigo{background:var(--er);border-color:var(--er)}.btn.perigo:hover{background:#8A2B22}
 
 /* ---- telas pequenas ---- */
@@ -185,6 +198,7 @@ dialog.wide form>div.bt{display:flex;flex-direction:row-reverse;gap:8px;justify-
   .min .side button span{display:inline}
   .tot{grid-template-columns:1fr}
   .cg{grid-template-columns:1fr}
+  .dcol{border-right:0;border-bottom:1px solid var(--ln)}
   .tools input{min-width:0;flex:1}
   .trunc{max-width:none;white-space:normal}
   .side{overflow-x:auto;gap:4px}
@@ -363,7 +377,21 @@ dialog.wide form>div.bt{display:flex;flex-direction:row-reverse;gap:8px;justify-
           <div class="tw"><table><thead id="bhead"></thead><tbody id="brows"></tbody></table></div>
           <div class="pg" id="bpg"></div>
         </div>
-        <div id="bz-bk" hidden></div>
+        <div id="bz-dup" hidden></div>
+        <div id="bz-bk" hidden>
+          <div id="bk-top"></div>
+          <hr class="sep">
+          <h2>Restaurar dados</h2>
+          <p class="hint">Escolha um arquivo de backup gerado por este painel. Antes de restaurar, o painel baixa um backup do estado atual, por segurança.</p>
+          <input type="file" id="rs-file" accept=".json,application/json" aria-label="Arquivo de backup" style="max-width:420px;margin-top:10px">
+          <div id="rs-det" hidden>
+            <p class="hint" id="rs-info"></p>
+            <div id="rs-parts" style="margin:10px 0 6px"></div>
+            <label for="rs-modo">Como restaurar</label>
+            <select id="rs-modo"><option value="mesclar">Mesclar: grava o que está no backup e mantém o resto</option><option value="substituir">Substituir: deixa igual ao backup (apaga o que não está nele)</option></select>
+            <div class="acts"><button class="btn" id="rs-go" type="button">Restaurar</button></div>
+          </div>
+        </div>
       </section>
     </div>
   </main>
@@ -701,7 +729,7 @@ const dig=t=>String(t??'').replace(/\D/g,'');
 const fmtDoc=t=>{const d=dig(t);return d.length===11?d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'):d.length===14?d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5'):String(t??'')};
 const semAcento=t=>String(t??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const cmp=(a,b)=>String(a).localeCompare(String(b),'pt-BR',{sensitivity:'base'});
-let D1=null,D1erro='',D1carr=false,DIAS=null,DIASerro='',diasMes=mesS(),diasSeq=0,bTab='tomadores',bTipo='todos';
+let D1=null,D1erro='',D1carr=false,DIAS=null,DIASerro='',diasMes=mesS(),diasSeq=0,bTab='tomadores',bTipo='todos',bDup=false,bDupF='todos',RS=null;
 const bQ={},bPg={},PG=25;
 
 async function carregarD1(){
@@ -768,8 +796,8 @@ const ABAS={
     excluir:async l=>{if(!await ask('Excluir profissão',`"${l.nome}" será removida da lista da extensão.`))return;
       try{await api('/profissoes/'+encodeURIComponent(l.nome),{method:'DELETE'});toast('Profissão excluída');await recarregaD1()}catch(err){toast(err.message,1)}}},
   descricoes:{ph:'Pesquisar CPF/CNPJ, nome ou descrição',nv:'Nova descrição',vazio:'Nenhuma descrição encontrada.',
-    extra:()=>`<select id="bt" aria-label="Tipo de documento"><option value="todos">CPF e CNPJ</option><option value="cpf">Só CPF</option><option value="cnpj">Só CNPJ</option></select>`,
-    bind:()=>{const t=$('#bt');t.value=bTipo;t.onchange=()=>{bTipo=t.value;bPg.descricoes=0;renderTabela()}},
+    extra:()=>`<select id="bt" aria-label="Tipo de documento"><option value="todos">CPF e CNPJ</option><option value="cpf">Só CPF</option><option value="cnpj">Só CNPJ</option></select><button class="btn sec sm" id="bdup" type="button">Comparar repetidos</button>`,
+    bind:()=>{const t=$('#bt');t.value=bTipo;t.onchange=()=>{bTipo=t.value;bPg.descricoes=0;renderTabela()};$('#bdup').onclick=()=>{bDup=true;montarBanco()}},
     filtro:l=>bTipo==='todos'||(bTipo==='cpf'?dig(l.cpf).length===11:dig(l.cpf).length===14),
     dados:()=>D1&&D1.descricoes,ord:(a,b)=>cmp(a.cpf,b.cpf)||cmp(a.nome,b.nome),busca:l=>`${l.cpf} ${fmtDoc(l.cpf)} ${l.nome} ${l.descricao}`,id:l=>l.cpf+'|'+l.nome,
     cols:[['CPF / CNPJ',l=>`<span class="tk">${esc(fmtDoc(l.cpf))}</span>`],['Nome',l=>esc(l.nome)],
@@ -780,11 +808,11 @@ const ABAS={
         {k:'cpf',rot:'CPF / CNPJ',val:l?fmtDoc(l.cpf):'',req:1,max:20,ro:!!l,dica:l?'O CPF/CNPJ não pode ser alterado. Para mudar, exclua e cadastre de novo.':'Cada CPF/CNPJ pode ter até 3 descrições.'},
         {k:'nome',rot:'Nome da descrição',val:l?l.nome:'',req:1,max:80},
         {k:'descricao',rot:'Texto da descrição',val:l?l.descricao:'',req:1,max:2000,tipo:'area'}],
-      salvar:async v=>{const cpf=dig(v.cpf);if(![11,14].includes(cpf.length))throw new Error('Informe um CPF (11 dígitos) ou CNPJ (14 dígitos).');
-        await api(`/descricoes/${cpf}/entrada`,{method:'POST',body:{nomeOriginal:l?l.nome:null,novoNome:v.nome,descricao:v.descricao}})}
+      salvar:async v=>{const cpf=l?l.cpf:dig(v.cpf);if(![11,14].includes(dig(cpf).length))throw new Error('Informe um CPF (11 dígitos) ou CNPJ (14 dígitos).');
+        await api(`/descricoes/${encodeURIComponent(cpf)}/entrada`,{method:'POST',body:{nomeOriginal:l?l.nome:null,novoNome:v.nome,descricao:v.descricao}})}
     }).then(ok=>apos(ok,l?'Descrição atualizada':'Descrição cadastrada',recarregaD1)),
     excluir:async l=>{if(!await ask('Excluir descrição',`"${l.nome}" de ${fmtDoc(l.cpf)} será removida.`))return;
-      try{await api(`/descricoes/${dig(l.cpf)}/entrada/${encodeURIComponent(l.nome)}`,{method:'DELETE'});toast('Descrição excluída');await recarregaD1()}catch(err){toast(err.message,1)}}},
+      try{await api(`/descricoes/${encodeURIComponent(l.cpf)}/entrada/${encodeURIComponent(l.nome)}`,{method:'DELETE'});toast('Descrição excluída');await recarregaD1()}catch(err){toast(err.message,1)}}},
   dias:{ph:'Pesquisar usuário ou código',vazio:'Nenhum registro neste período.',
     extra:()=>`<button class="btn sec sm" id="bmp" type="button" aria-label="Mês anterior">‹</button><input id="bm" type="month" value="${esc(diasMes)}" aria-label="Mês" placeholder="AAAA-MM"><button class="btn sec sm" id="bmn" type="button" aria-label="Próximo mês">›</button>`,
     bind:()=>{const ir=m=>{diasMes=m;bPg.dias=0;$('#bm').value=m;carregarDias()};
@@ -812,9 +840,11 @@ const ABAS={
 };
 function montarBanco(manter){
   document.querySelectorAll('[data-b]').forEach(b=>b.classList.toggle('on',b.dataset.b===bTab));
-  $('#bz-bk').hidden=bTab!=='backup';$('#bz-tab').hidden=bTab==='backup';
+  const dup=bTab==='descricoes'&&bDup;
+  $('#bz-bk').hidden=bTab!=='backup';$('#bz-tab').hidden=bTab==='backup'||dup;$('#bz-dup').hidden=!dup;
   if(bTab==='backup'){renderBackup();return}
   if(bTab!=='dias'&&!D1&&!D1carr&&!D1erro)carregarD1();
+  if(dup){renderDup();return}
   const A=ABAS[bTab];
   if(!(manter&&$('#bq')&&$('#bq').dataset.t===bTab)){
     $('#btools').innerHTML=`<div class="l"><input id="bq" data-t="${bTab}" type="search" placeholder="${esc(A.ph)}" value="${esc(bQ[bTab]||'')}" aria-label="Pesquisar">${A.extra?A.extra():''}</div>
@@ -845,12 +875,62 @@ function renderTabela(){
   pg.innerHTML=`<span>${total.toLocaleString('pt-BR')} registro(s)${bTab==='dias'&&!mesOk(diasMes)?' (até 2.000 mais recentes)':''}</span>`+
     (pgs>1?`<button class="btn sec sm" id="bpa" type="button"${bPg[bTab]===0?' disabled':''}>Anterior</button><span>${bPg[bTab]+1} / ${pgs}</span><button class="btn sec sm" id="bpn" type="button"${bPg[bTab]>=pgs-1?' disabled':''}>Próxima</button>`:'');
   const a=$('#bpa'),n=$('#bpn');if(a)a.onclick=()=>{bPg[bTab]--;renderTabela()};if(n)n.onclick=()=>{bPg[bTab]++;renderTabela()};
+  const bd=$('#bdup');if(bd&&D1)bd.textContent=`Comparar repetidos (${gruposRepetidos().length})`;
 }
 $('#brows').onclick=async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const A=ABAS[bTab],l=(A.dados()||[]).find(x=>A.id(x)===b.dataset.k);if(!l)return;
   try{b.dataset.a==='editar'?await A.abrir(l):await A.excluir(l)}catch(err){toast(err.message,1)}
 };
-$('#btabs').onclick=e=>{const b=e.target.closest('[data-b]');if(!b||b.dataset.b===bTab)return;bTab=b.dataset.b;montarBanco()};
+$('#btabs').onclick=e=>{const b=e.target.closest('[data-b]');if(!b||(b.dataset.b===bTab&&!bDup))return;bTab=b.dataset.b;bDup=false;montarBanco()};
+
+
+// ---------- Descrições repetidas: mesmo CPF/CNPJ, lado a lado ----------
+const normTxt=t=>semAcento(t).replace(/\s+/g,' ').trim();
+const palavrasDe=t=>semAcento(t).split(/\s+/).map(w=>w.replace(/[^a-z0-9]/g,'')).filter(Boolean);
+function simDesc(a,b){ // 1 = idênticas (ignora acento, caixa e espaços); senão, proporção de palavras em comum (máx. 0,99)
+  if(normTxt(a)===normTxt(b))return 1;
+  const A=new Set(palavrasDe(a)),B=new Set(palavrasDe(b));if(!A.size||!B.size)return 0;
+  let i=0;A.forEach(w=>{if(B.has(w))i++});return Math.min(.99,i/(A.size+B.size-i));
+}
+function gruposRepetidos(){
+  const m=new Map();
+  (D1?D1.descricoes:[]).forEach(l=>{const k=dig(l.cpf)||l.cpf;if(!m.has(k))m.set(k,[]);m.get(k).push(l)});
+  return[...m].filter(([,a])=>a.length>1).map(([k,a])=>{
+    a.sort((x,y)=>cmp(x.nome,y.nome));let max=0;
+    for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)max=Math.max(max,simDesc(a[i].descricao,a[j].descricao));
+    return{k,itens:a,max}}).sort((x,y)=>y.max-x.max||cmp(x.k,y.k));
+}
+function destacar(texto,outros){ // marca as palavras que só existem nesta descrição
+  const set=new Set(outros.flatMap(o=>palavrasDe(o)));
+  return String(texto).split(/(\s+)/).map(p=>{if(!p||/^\s+$/.test(p))return esc(p);
+    const w=semAcento(p).replace(/[^a-z0-9]/g,'');return w&&!set.has(w)?`<mark>${esc(p)}</mark>`:esc(p)}).join('');
+}
+function renderDup(){
+  const z=$('#bz-dup'),voltar=`<button class="btn sec sm" id="dup-v" type="button">← Voltar à lista</button>`;
+  const sair=()=>{bDup=false;montarBanco()};
+  if(!D1){z.innerHTML=`<div class="tools"><div class="l">${voltar}</div></div><p class="hint">${D1erro?esc(D1erro):'Carregando…'}</p>`;$('#dup-v').onclick=sair;return}
+  const todos=gruposRepetidos(),parec=todos.filter(g=>g.max>=.8),lista=bDupF==='sim'?parec:todos;
+  const pct=n=>Math.round(n*100);
+  const grupo=g=>{
+    const tag=g.max===1?['expirado','Descrições idênticas']:g.max>=.8?['expirado',`Parecidas (${pct(g.max)}%)`]:['neutro','Descrições diferentes'];
+    return`<section class="dg"><div class="dh"><b class="tk">${esc(fmtDoc(g.k))}</b><span class="pill ${tag[0]}">${esc(tag[1])}</span><span class="hint" style="margin:0">${g.itens.length} descrições</span></div>
+      <div class="dc">${g.itens.map(l=>{
+        const outros=g.itens.filter(o=>o!==l);
+        let rel=null;outros.forEach(o=>{const v=simDesc(l.descricao,o.descricao);if(v>=.8&&(!rel||v>rel.v))rel={v,n:o.nome}});
+        const k=esc(l.cpf+'|'+l.nome);
+        return`<div class="dcol"><div class="dn"><b>${esc(l.nome)}</b>${l.atualizado_em?`<small>Atualizada em ${esc(new Date(l.atualizado_em).toLocaleDateString('pt-BR'))}</small>`:''}</div>
+          ${rel?`<div><span class="pill expirado">${rel.v===1?'Igual a':'Parecida com'} “${esc(rel.n)}”${rel.v===1?'':` (${pct(rel.v)}%)`}</span></div>`:''}
+          <div class="dt">${destacar(l.descricao,outros.map(o=>o.descricao))}</div>
+          <div class="acts"><button type="button" data-a="editar" data-k="${k}">Editar</button><button type="button" class="del" data-a="excluir" data-k="${k}">Excluir esta</button></div></div>`}).join('')}</div></section>`};
+  z.innerHTML=`<div class="tools"><div class="l">${voltar}<select id="dup-f" aria-label="Filtro"><option value="todos">Todos os CPF/CNPJ com mais de uma descrição (${todos.length})</option><option value="sim">Só idênticas ou parecidas (${parec.length})</option></select></div></div>
+    <p class="hint">Cada CPF/CNPJ pode ter até 3 descrições, então ter mais de uma não é erro. Exclua só quando for mesmo uma repetição. Em amarelo, as palavras que só aparecem naquela descrição.</p>
+    ${lista.map(grupo).join('')||`<p class="hint" style="margin-top:16px">${bDupF==='sim'?'Nenhuma descrição idêntica ou parecida encontrada.':'Nenhum CPF/CNPJ com mais de uma descrição.'}</p>`}`;
+  $('#dup-v').onclick=sair;$('#dup-f').value=bDupF;$('#dup-f').onchange=e=>{bDupF=e.target.value;renderDup()};
+}
+$('#bz-dup').onclick=async e=>{
+  const b=e.target.closest('[data-a]');if(!b||!D1)return;const A=ABAS.descricoes,l=D1.descricoes.find(x=>x.cpf+'|'+x.nome===b.dataset.k);if(!l)return;
+  try{b.dataset.a==='editar'?await A.abrir(l):await A.excluir(l)}catch(err){toast(err.message,1)}
+};
 
 // ---------- Exportar CSV e backup completo ----------
 function baixar(nome,texto,tipo){
@@ -865,7 +945,7 @@ function exportarCSV(A){
     toast(`${rows.length} linha(s) exportada(s)`)}
 }
 function renderBackup(){
-  const z=$('#bz-bk');if(!D1&&!D1carr&&!D1erro)carregarD1();
+  const z=$('#bk-top');if(!D1&&!D1carr&&!D1erro)carregarD1();
   let ult='';try{ult=localStorage.chv_bkp||''}catch{}
   const n=x=>D1?String(x.length):'…';
   z.innerHTML=`<h2 style="margin-top:14px">Backup completo</h2>
@@ -877,19 +957,93 @@ function renderBackup(){
     <p class="hint" style="margin-top:10px">${ult?`Último backup feito neste navegador: ${new Date(+ult).toLocaleString('pt-BR')}.`:'Nenhum backup feito neste navegador ainda.'}</p>`;
   $('#bk-go').onclick=fazerBackup;
 }
+async function montarBackup(){
+  const[d1,lics,dias,cfg]=await Promise.all([api('/tudo'),getDocs(collection(db,'licencas')),getDocs(collection(db,'registro_dia')),getDoc(doc(db,'config','calculos'))]);
+  const mapa=sn=>sn.docs.map(x=>({id:x.id,...x.data()}));
+  return{formato:'ext-ao-backup',versao:1,gerado_em:new Date().toISOString(),gerado_por:auth.currentUser.email,
+    d1:{descricoes:d1.descricoes,atalhos_tomador:d1.atalhos_tomador,profissoes:d1.profissoes},
+    firestore:{licencas:mapa(lics),registro_dia:mapa(dias),config_calculos:cfg.exists()?cfg.data():null}};
+}
 async function fazerBackup(){
   const b=$('#bk-go');b.disabled=true;b.textContent='Gerando backup…';
   try{
-    const[d1,lics,dias,cfg]=await Promise.all([api('/tudo'),getDocs(collection(db,'licencas')),getDocs(collection(db,'registro_dia')),getDoc(doc(db,'config','calculos'))]);
-    const mapa=sn=>sn.docs.map(x=>({id:x.id,...x.data()}));
-    const out={formato:'ext-ao-backup',versao:1,gerado_em:new Date().toISOString(),gerado_por:auth.currentUser.email,
-      d1:{descricoes:d1.descricoes,atalhos_tomador:d1.atalhos_tomador,profissoes:d1.profissoes},
-      firestore:{licencas:mapa(lics),registro_dia:mapa(dias),config_calculos:cfg.exists()?cfg.data():null}};
-    baixar(`backup-ext-ao-${stamp()}.json`,JSON.stringify(out,null,2),'application/json');
+    baixar(`backup-ext-ao-${stamp()}.json`,JSON.stringify(await montarBackup(),null,2),'application/json');
     try{localStorage.chv_bkp=String(Date.now())}catch{}
     toast('Backup gerado');renderBackup();
   }catch(err){toast(err.message||msgErro(err),1);b.disabled=false;b.textContent='Baixar backup (JSON)'}
 }
+
+// ---------- Restaurar backup ----------
+const PARTES=[
+  ['atalhos_tomador','Tomadores',bk=>bk.d1.atalhos_tomador],['profissoes','Profissões',bk=>bk.d1.profissoes],['descricoes','Descrições',bk=>bk.d1.descricoes],
+  ['licencas','Licenças',bk=>bk.firestore.licencas],['registro_dia','Notas por dia',bk=>bk.firestore.registro_dia],
+  ['config_calculos','Tabelas de INSS e IRRF',bk=>bk.firestore.config_calculos?[bk.firestore.config_calculos]:[]]];
+function validarBackup(o){
+  if(!o||o.formato!=='ext-ao-backup'||o.versao!==1)throw new Error('Este arquivo não é um backup gerado por este painel.');
+  const d=o.d1||{},f=o.firestore||{};o.d1=d;o.firestore=f;
+  for(const[x,k]of[[d,'atalhos_tomador'],[d,'profissoes'],[d,'descricoes'],[f,'licencas'],[f,'registro_dia']])if(!Array.isArray(x[k]))throw new Error(`Backup incompleto: falta "${k}".`);
+  return o;
+}
+function renderRestore(){
+  if(!RS){$('#rs-det').hidden=true;return}
+  const bk=RS.bk;$('#rs-det').hidden=false;
+  $('#rs-info').textContent=`${RS.nome} — gerado em ${new Date(bk.gerado_em).toLocaleString('pt-BR')}${bk.gerado_por?' por '+bk.gerado_por:''}.`;
+  $('#rs-parts').innerHTML=PARTES.map(([id,rot,f])=>{const n=f(bk).length;return`<label class="chk"><input type="checkbox" data-p="${id}"${n?' checked':''}>${esc(rot)} (${n})</label>`}).join('');
+}
+$('#rs-file').onchange=async e=>{
+  const f=e.target.files[0];RS=null;renderRestore();if(!f)return;
+  if(f.size>30e6){toast('Arquivo grande demais para restaurar',1);return}
+  try{RS={bk:validarBackup(JSON.parse(await f.text())),nome:f.name};renderRestore()}
+  catch(err){toast(err instanceof SyntaxError?'Arquivo inválido: não é um JSON.':err.message,1)}
+};
+async function restaurarD1(tabela,linhas,modo,prog){
+  const T=20;
+  if(!linhas.length){if(modo==='substituir')await api('/restaurar',{method:'POST',body:{tabela,linhas:[],limpar:true}});return}
+  for(let i=0;i<linhas.length;i+=T){
+    await api('/restaurar',{method:'POST',body:{tabela,linhas:linhas.slice(i,i+T),limpar:modo==='substituir'&&i===0}});
+    prog(Math.min(i+T,linhas.length),linhas.length);
+  }
+}
+async function restaurarColecao(nome,docs,modo,prog){
+  const re=nome==='licencas'?/^[A-Z0-9-]{8,20}$/:/^[A-Z0-9-]{8,20}_\d{4}-\d{2}-\d{2}$/;
+  const ok=docs.filter(d=>d&&typeof d.id==='string'&&re.test(d.id));
+  for(let i=0;i<ok.length;i+=400){const b=writeBatch(db);ok.slice(i,i+400).forEach(({id,...d})=>b.set(doc(db,nome,id),d));await b.commit();prog(Math.min(i+400,ok.length),ok.length)}
+  if(modo==='substituir'){
+    const ids=new Set(ok.map(d=>d.id)),extra=(await getDocs(collection(db,nome))).docs.filter(d=>!ids.has(d.id));
+    for(let i=0;i<extra.length;i+=400){const b=writeBatch(db);extra.slice(i,i+400).forEach(d=>b.delete(d.ref));await b.commit()}
+  }
+  return docs.length-ok.length;
+}
+async function restaurar(){
+  if(!RS)return;
+  const marcadas=[...document.querySelectorAll('#rs-parts [data-p]')].filter(c=>c.checked).map(c=>c.dataset.p);
+  if(!marcadas.length){toast('Marque ao menos um item para restaurar',1);return}
+  const modo=$('#rs-modo').value,bk=RS.bk,aviso='Um backup do estado atual será baixado antes.';
+  const ok=modo==='substituir'
+    ?await formDlg({titulo:'Substituir dados',texto:`Os itens marcados ficarão iguais ao backup: o que existe hoje e não está nele será APAGADO. ${aviso}`,ok:'Substituir',perigo:true,
+        campos:[{k:'t',rot:'Digite SUBSTITUIR para confirmar',val:'',req:1}],salvar:async v=>{if(v.t.toUpperCase()!=='SUBSTITUIR')throw new Error('Digite SUBSTITUIR para confirmar.')}})
+    :await ask('Restaurar backup',`Os itens marcados serão gravados; registros com a mesma chave serão sobrescritos pelos do backup e o que não está nele continua como está. ${aviso}`);
+  if(!ok)return;
+  const b=$('#rs-go');b.disabled=true;let ignorados=0;
+  const st=t=>{b.textContent=t};
+  try{
+    st('Salvando backup atual…');
+    baixar(`antes-de-restaurar-${stamp()}.json`,JSON.stringify(await montarBackup(),null,2),'application/json');
+    const rot=Object.fromEntries(PARTES.map(x=>[x[0],x[1]]));
+    for(const id of marcadas){
+      const prog=(a,t)=>st(`Restaurando ${rot[id].toLowerCase()}… ${a}/${t}`);st(`Restaurando ${rot[id].toLowerCase()}…`);
+      const dados=PARTES.find(x=>x[0]===id)[2](bk);
+      if(id==='config_calculos'){if(dados[0])await setDoc(doc(db,'config','calculos'),dados[0])}
+      else if(id==='licencas'||id==='registro_dia')ignorados+=await restaurarColecao(id,dados,modo,prog);
+      else await restaurarD1(id,dados,modo,prog);
+    }
+    toast(`Dados restaurados${ignorados?` (${ignorados} registro(s) com código inválido ignorados)`:''}`);
+    RS=null;$('#rs-file').value='';renderRestore();
+    D1=null;D1erro='';DIAS=null;carregarD1();
+  }catch(err){toast(`Falha ao restaurar: ${err.message||msgErro(err)}. Os dados atuais podem estar parcialmente alterados; refaça a restauração.`,1)}
+  b.disabled=false;b.textContent='Restaurar';
+}
+$('#rs-go').onclick=restaurar;
 
 // ---------- Abas da barra lateral ----------
 const VISTAS=['ranking','senhas','calculos','banco'];
