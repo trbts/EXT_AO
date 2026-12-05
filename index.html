@@ -10,7 +10,7 @@
 :root{--bg:#F1F4EF;--sf:#fff;--ink:#14211B;--mut:#64706A;--ln:#E1E6DE;--ln2:#CBD3C8;--ac:#1E6B52;--acd:#154D3B;--acs:#E3F1EA;--wr:#8A5A10;--wrb:#F8ECD3;--er:#A8362B;--erb:#F8E1DD;--sh:0 1px 2px rgba(20,33,27,.05),0 6px 20px rgba(20,33,27,.05);--hh:67px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
-button,input{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid #E0A526;outline-offset:2px}
 [hidden]{display:none!important}
 h2{margin:0 0 4px;font-size:1.05rem;font-weight:600}
@@ -34,8 +34,11 @@ h1 small{display:block;font-size:.76rem;font-weight:400;color:var(--mut)}
 .btn.sm{padding:5px 12px;font-size:.85rem}
 .full{width:100%}
 label{display:block;font-size:.8rem;font-weight:500;color:var(--mut);margin:0 0 5px}
-input{width:100%;padding:10px 12px;border:1px solid var(--ln2);border-radius:8px;background:#fff;margin-bottom:14px}
-input:hover{border-color:#A9B5A6}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--ln2);border-radius:8px;background:#fff;margin-bottom:14px}
+input:hover,select:hover,textarea:hover{border-color:#A9B5A6}
+textarea{resize:vertical;min-height:110px;line-height:1.45}
+input[type=checkbox]{width:auto;margin:0 10px 0 0;accent-color:var(--ac)}
+label.chk{display:flex;align-items:center;font-size:.92rem;color:var(--ink);font-weight:400;margin:4px 0 14px;cursor:pointer}
 .hint{font-size:.82rem;color:var(--mut);margin:2px 0 0}
 .card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:22px;box-shadow:var(--sh)}
 
@@ -123,15 +126,70 @@ dialog form>div{display:flex;flex-direction:row-reverse;gap:8px;justify-content:
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:20}
 #toast.on{opacity:1}#toast.er{background:var(--er)}
 
+
+/* ---- aviso global (tabelas desatualizadas) e selo do menu ---- */
+.aviso{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 18px;border-radius:12px;margin:0 0 20px;border:1px solid;font-size:.92rem}
+.aviso.am{background:var(--wrb);border-color:#E6CC93;color:#5E3E08}
+.aviso.vm{background:var(--erb);border-color:#E3B2AA;color:#7C2A21}
+.aviso.vd{background:var(--acs);border-color:#BFDCCD;color:var(--acd)}
+.aviso>span{flex:1;min-width:240px}
+.aviso .btn{margin-left:auto;background:#fff}
+.side button{position:relative}
+.sb{position:absolute;top:8px;right:10px;width:10px;height:10px;border-radius:50%;background:#E0A526;border:2px solid var(--sf)}
+.sb.vm{background:var(--er)}
+
+/* ---- filtro do ranking ---- */
+.fil{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:14px 0 4px}
+.fil .tabs{margin:0}
+.pnav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pnav input{width:auto;margin:0;padding:6px 10px}
+.pnav .btn{padding:6px 12px}
+
+/* ---- cálculos ---- */
+#v-calculos{display:grid;gap:20px}
+.cg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.cg input{margin-bottom:6px}
+.fx td{padding:8px 8px}.fx input{margin:0;min-width:120px}
+.fx th{white-space:nowrap}
+.sim{display:flex;flex-wrap:wrap;gap:16px;align-items:end;margin-top:14px}
+.sim>div{min-width:170px}.sim input[type=text]{margin:0}
+.res{display:flex;flex-wrap:wrap;gap:28px;margin-top:16px}
+.res b{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums}
+.res small{color:var(--mut)}
+.savebar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.alerta{color:var(--wr)}
+
+/* ---- banco de dados ---- */
+#v-banco{display:grid;gap:20px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:14px 0 6px}
+.tools .l{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tools input,.tools select{width:auto;margin:0;min-width:240px}
+.tools select{min-width:0}
+.tools input[type=month]{min-width:0}
+.pg{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:12px;color:var(--mut);font-size:.88rem}
+.trunc{max-width:520px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bkl{margin:14px 0;padding:0;list-style:none;display:grid;gap:6px;max-width:420px}
+.bkl li{display:flex;justify-content:space-between;gap:20px;padding:8px 0;border-bottom:1px dashed var(--ln2)}
+.bkl b{font-variant-numeric:tabular-nums}
+dialog.wide{width:min(94vw,520px)}
+dialog.wide form>div.bt{display:flex;flex-direction:row-reverse;gap:8px;justify-content:flex-start;margin-top:6px}
+.btn.perigo{background:var(--er);border-color:var(--er)}.btn.perigo:hover{background:#8A2B22}
+
 /* ---- telas pequenas ---- */
-@media(max-width:900px){.gerador{grid-template-columns:1fr 1fr}.gerador .f2,.gerador .btn{grid-column:1/-1}}
+@media(max-width:900px){.gerador{grid-template-columns:1fr 1fr}.gerador .f2,.gerador .btn{grid-column:1/-1}.cg{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){
   .shell,.shell.min{grid-template-columns:minmax(0,1fr)}
   .side{position:static;height:auto;flex-direction:row;padding:10px 16px;border-right:0;border-bottom:1px solid var(--ln)}
-  .side button{flex:1;justify-content:center}
+  .side button{justify-content:center}
   .side .smin{display:none}
   .min .side button span{display:inline}
   .tot{grid-template-columns:1fr}
+  .cg{grid-template-columns:1fr}
+  .tools input{min-width:0;flex:1}
+  .trunc{max-width:none;white-space:normal}
+  .side{overflow-x:auto;gap:4px}
+  .side button{flex:0 0 auto;padding:10px 14px}
+  .sb{top:6px;right:6px}
   thead{display:none}
   tr{display:block;border:1px solid var(--ln);border-radius:10px;margin-bottom:12px;background:#fff;padding:6px 4px}
   td{display:flex;justify-content:space-between;gap:12px;border:0!important;padding:6px 10px;text-align:right}
@@ -177,10 +235,13 @@ dialog form>div{display:flex;flex-direction:row-reverse;gap:8px;justify-content:
   <nav class="side" aria-label="Seções do painel">
     <button type="button" data-v="ranking" title="Ranking"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Ranking</span></button>
     <button type="button" data-v="senhas" title="Gerar senhas"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg><span>Gerar senhas</span></button>
+    <button type="button" data-v="calculos" title="Cálculos INSS / IRRF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg><span>Cálculos</span><i class="sb" id="sb-calc" hidden></i></button>
+    <button type="button" data-v="banco" title="Banco de dados"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span>Banco de dados</span></button>
     <button type="button" class="smin" id="smin" aria-expanded="true" title="Recolher menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Recolher menu</span></button>
   </nav>
 
   <main class="conteudo">
+    <div id="aviso" class="aviso" role="status" hidden></div>
     <div id="v-ranking">
       <div class="ph"><h2>Ranking de notas</h2><p>Desempenho por usuário, com base nas notas emitidas e canceladas.</p></div>
       <div class="tot">
@@ -189,12 +250,24 @@ dialog form>div{display:flex;flex-direction:row-reverse;gap:8px;justify-content:
         <div class="stat v"><small>Notas válidas</small><b id="tv">0</b></div>
       </div>
       <section class="card rk" id="rank">
-        <div class="bar"><div><h2>Classificação por usuário</h2><p class="hint">Ordenar por</p></div>
+        <div class="bar"><div><h2 id="rtit">Classificação por usuário</h2><p class="hint">Ordenar por</p></div>
           <div class="tabs" id="rtabs" style="margin:0"><button data-r="emitidas">Emitidas</button><button data-r="canceladas">Removidas</button><button data-r="validas">Válidas</button></div></div>
+        <div class="fil">
+          <div class="tabs" id="rper"><button data-p="tudo">Todo o período</button><button data-p="mes">Mês</button><button data-p="dia">Dia</button></div>
+          <div class="pnav" id="rnav" hidden>
+            <button class="btn sec sm" id="rprev" type="button" aria-label="Período anterior">‹</button>
+            <input id="rmes" type="month" aria-label="Mês" placeholder="AAAA-MM">
+            <input id="rdia" type="date" aria-label="Dia">
+            <button class="btn sec sm" id="rnext" type="button" aria-label="Próximo período">›</button>
+            <button class="btn sec sm" id="rhoje" type="button">Hoje</button>
+            <button class="btn sec sm" id="ratu" type="button">Atualizar</button>
+          </div>
+        </div>
         <div class="tw"><table>
           <thead><tr><th>#</th><th>Usuário</th><th>Emitidas</th><th>Removidas</th><th>Válidas</th></tr></thead>
           <tbody id="rrows"></tbody></table></div>
         <p class="hint" style="margin-top:12px">Válidas = emitidas − removidas. Só conta nota emitida de fato (campos obrigatórios preenchidos) e cancelamento confirmado.</p>
+        <p class="hint" id="rinfo" style="margin-top:6px"></p>
         <button class="btn sec sm" id="rmais" hidden style="margin-top:10px"></button>
       </section>
     </div>
@@ -231,6 +304,68 @@ dialog form>div{display:flex;flex-direction:row-reverse;gap:8px;justify-content:
         </table></div>
       </section>
     </div>
+
+    <div id="v-calculos" hidden>
+      <div class="ph" style="margin:0"><h2>Cálculos de INSS e IRRF</h2><p>Tabelas usadas pelo Worker no cálculo das notas. Ao salvar, a extensão passa a usar os novos valores em até 1 minuto, sem mexer no Worker.</p></div>
+      <div id="cstat" class="aviso" hidden></div>
+
+      <section class="card">
+        <h2>INSS</h2>
+        <p class="hint">Alíquota única sobre o valor bruto, limitada ao teto.</p>
+        <div class="cg">
+          <div><label for="c-ano">Ano de referência</label><input id="c-ano" type="number" min="2000" max="2100" inputmode="numeric"><p class="hint">Ano em que estas tabelas valem.</p></div>
+          <div><label for="c-aliq">Alíquota (%)</label><input id="c-aliq" inputmode="decimal" autocomplete="off"></div>
+          <div><label for="c-base">Limite da base (R$)</label><input id="c-base" inputmode="decimal" autocomplete="off"><p class="hint">Acima deste valor, cobra-se o teto.</p></div>
+          <div><label for="c-teto">Teto do INSS (R$)</label><input id="c-teto" inputmode="decimal" autocomplete="off"><p class="hint" id="c-tetoh"></p></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="bar"><div><h2>IRRF</h2><p class="hint">Imposto = base × alíquota − dedução. A base é o bruto menos o INSS (quando o desconto está ativo na extensão).</p></div>
+          <button class="btn sec sm" id="c-add" type="button">Adicionar faixa</button></div>
+        <div class="tw"><table class="fx">
+          <thead><tr><th>Base até (R$)</th><th>Alíquota (%)</th><th>Dedução (R$)</th><th></th></tr></thead>
+          <tbody id="c-faixas"></tbody></table></div>
+        <p class="hint" style="margin-top:10px">A última faixa não tem limite (vale para qualquer valor acima da anterior). Os limites precisam ser crescentes.</p>
+      </section>
+
+      <section class="card">
+        <h2>Simulador</h2>
+        <p class="hint">Confere o resultado com os valores digitados acima, antes de salvar.</p>
+        <div class="sim">
+          <div><label for="s-bruto">Valor bruto (R$)</label><input id="s-bruto" type="text" inputmode="decimal" value="5.000,00" autocomplete="off"></div>
+          <label class="chk" style="margin:0 0 10px"><input type="checkbox" id="s-desc" checked>Descontar INSS da base do IRRF</label>
+        </div>
+        <div class="res" id="s-res"></div>
+      </section>
+
+      <div class="savebar">
+        <button class="btn" id="c-salvar" type="button">Salvar tabelas</button>
+        <button class="btn sec" id="c-conf" type="button">Manter valores e marcar como atualizado</button>
+        <button class="btn sec" id="c-desc" type="button">Descartar alterações</button>
+        <span class="msg" id="c-msg" role="alert" style="margin:0"></span>
+      </div>
+      <p class="hint" id="c-meta"></p>
+    </div>
+
+    <div id="v-banco" hidden>
+      <div class="ph" style="margin:0"><h2>Banco de dados</h2><p>Gerencie os dados da extensão. A extensão guarda uma cópia local por até 2 horas, então mudanças feitas aqui podem levar esse tempo para aparecer nela.</p></div>
+      <section class="card">
+        <div class="tabs" id="btabs" style="margin-top:0">
+          <button data-b="tomadores">Tomadores</button>
+          <button data-b="profissoes">Profissões</button>
+          <button data-b="descricoes">Descrições</button>
+          <button data-b="dias">Notas por dia</button>
+          <button data-b="backup">Backup</button>
+        </div>
+        <div id="bz-tab">
+          <div class="tools" id="btools"></div>
+          <div class="tw"><table><thead id="bhead"></thead><tbody id="brows"></tbody></table></div>
+          <div class="pg" id="bpg"></div>
+        </div>
+        <div id="bz-bk" hidden></div>
+      </section>
+    </div>
   </main>
 </div>
 
@@ -240,12 +375,18 @@ dialog form>div{display:flex;flex-direction:row-reverse;gap:8px;justify-content:
   <input id="dtx" maxlength="60" hidden aria-label="Nome do usuário" autocomplete="off">
   <div><button class="btn" value="ok">Confirmar</button><button class="btn sec" value="cancel" formnovalidate>Cancelar</button></div>
 </form></dialog>
+<dialog id="dlgf" class="wide"><form id="dlgf-f">
+  <h2 id="dlgf-t"></h2><p id="dlgf-m" hidden></p>
+  <div id="dlgf-c"></div>
+  <div class="msg" id="dlgf-e" role="alert"></div>
+  <div class="bt"><button class="btn" id="dlgf-ok">Salvar</button><button class="btn sec" id="dlgf-x" type="button">Cancelar</button></div>
+</form></dialog>
 <div id="toast" role="status"></div>
 
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,doc,setDoc,updateDoc,deleteDoc,onSnapshot,collection,runTransaction,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getFirestore,doc,setDoc,updateDoc,deleteDoc,onSnapshot,collection,runTransaction,serverTimestamp,getDocs,getDoc,query,where,orderBy,limit,writeBatch,increment}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={
   apiKey:"AIzaSyCv3CordiM8sAn2FzTgYkEKerb85xw_eIA",
@@ -293,10 +434,10 @@ $('#esq').onclick=async()=>{const em=$('#em').value.trim();if(!em){$('#am').text
 $('#sair').onclick=$('#sair2').onclick=()=>signOut(auth);
 
 // ---------- Sessão e perfil (users/{uid}.role) ----------
-let unsubUser=null,unsubLic=null;
-const pararLista=()=>{if(unsubLic){unsubLic();unsubLic=null}};
+let unsubUser=null,unsubLic=null,unsubCfg=null;
+const pararLista=()=>{if(unsubLic){unsubLic();unsubLic=null}if(unsubCfg){unsubCfg();unsubCfg=null}};
 onAuthStateChanged(auth,user=>{
-  if(unsubUser){unsubUser();unsubUser=null}pararLista();L=[];
+  if(unsubUser){unsubUser();unsubUser=null}pararLista();L=[];resetEstado();
   $('#sair').hidden=!user;$('#quem').textContent=user?user.email:'';
   if(!user){mostrar('auth');return}
   const ref=doc(db,'users',user.uid);
@@ -312,13 +453,48 @@ onAuthStateChanged(auth,user=>{
 // ---------- Licenças (Firestore: licencas/{codigo}) ----------
 let L=[],flt='todos',q='';
 const lic=c=>doc(db,'licencas',c);
-function iniciarLista(){unsubLic=onSnapshot(collection(db,'licencas'),s=>{L=s.docs.map(d=>({codigo:d.id,...d.data()}));render()},err=>toast(msgErro(err),1))}
+function iniciarLista(){unsubLic=onSnapshot(collection(db,'licencas'),s=>{L=s.docs.map(d=>({codigo:d.id,...d.data()}));render()},err=>toast(msgErro(err),1));iniciarConfig();irPara(vistaAtual)}
 const criar=({codigo,nome,dias})=>runTransaction(db,async t=>{ // garante que o código não existe
   const r=lic(codigo);if((await t.get(r)).exists())return false;
   t.set(r,{nome,dias,criado_em:Date.now(),ativado_em:null,expira_em:null,bloqueado:false,dispositivo:null,emitidas:0,canceladas:0});return true});
 
-let rkOrd='emitidas',rkTodos=false;
-const nEmit=l=>l.emitidas||0,nCanc=l=>l.canceladas||0,nVal=l=>Math.max(0,nEmit(l)-nCanc(l));
+// ---------- Ranking (todo o período, por mês ou por dia) ----------
+// Todo o período usa os totais da licença; mês/dia somam os registros de registro_dia/{CODIGO}_{AAAA-MM-DD}.
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const hojeS=()=>ymd(new Date()),mesS=()=>hojeS().slice(0,7);
+const somaDia=(t,n)=>{const[y,m,d]=t.split('-').map(Number);return ymd(new Date(y,m-1,d+n))};
+const somaMes=(t,n)=>{const[y,m]=t.split('-').map(Number);return ymd(new Date(y,m-1+n,1)).slice(0,7)};
+const mesOk=t=>/^\d{4}-(0[1-9]|1[0-2])$/.test(t);
+const diaOk=t=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(t))return false;const[y,m,d]=t.split('-').map(Number);return ymd(new Date(y,m-1,d))===t};
+const nomeMes=t=>{const[y,m]=t.split('-').map(Number),x=new Date(y,m-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});return x.charAt(0).toUpperCase()+x.slice(1)};
+const dataBR=t=>{const[y,m,d]=t.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('pt-BR')};
+let rkOrd='emitidas',rkTodos=false,rkPer='tudo',rkMes=mesS(),rkDia=hojeS(),rkDados=null,rkSeq=0,rkCarr=false,rkErro='',rkAtu=0;
+const baseRank=l=>rkPer==='tudo'?{e:l.emitidas||0,c:l.canceladas||0}:(rkDados&&rkDados.get(l.codigo))||{e:0,c:0};
+const nEmit=l=>baseRank(l).e,nCanc=l=>baseRank(l).c,nVal=l=>Math.max(0,nEmit(l)-nCanc(l));
+const rotuloPeriodo=()=>rkPer==='mes'?nomeMes(rkMes):rkPer==='dia'?dataBR(rkDia):'Todo o período';
+async function carregarPeriodo(){
+  if(rkPer==='tudo'){rkDados=null;rkErro='';rkCarr=false;sincPeriodo();renderRank();return}
+  if(rkPer==='mes'?!mesOk(rkMes):!diaOk(rkDia)){rkDados=null;rkErro='Informe uma data válida.';sincPeriodo();renderRank();return}
+  const[a,b]=rkPer==='dia'?[rkDia,rkDia]:[rkMes+'-01',rkMes+'-31'],seq=++rkSeq;
+  rkCarr=true;rkErro='';renderRank();
+  try{
+    const snap=await getDocs(query(collection(db,'registro_dia'),where('dia','>=',a),where('dia','<=',b)));
+    if(seq!==rkSeq)return;
+    const m=new Map();
+    snap.forEach(d=>{const x=d.data(),o=m.get(x.codigo)||{e:0,c:0};o.e+=x.emitidas||0;o.c+=x.canceladas||0;m.set(x.codigo,o)});
+    rkDados=m;rkAtu=Date.now();
+  }catch(err){if(seq!==rkSeq)return;rkDados=null;rkErro=msgErro(err)}
+  rkCarr=false;sincPeriodo();renderRank();
+}
+function sincPeriodo(){
+  document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===rkPer));
+  $('#rnav').hidden=rkPer==='tudo';$('#rmes').hidden=rkPer!=='mes';$('#rdia').hidden=rkPer!=='dia';
+  $('#rmes').value=rkMes;$('#rdia').value=rkDia;
+  $('#rhoje').textContent=rkPer==='mes'?'Este mês':'Hoje';
+  $('#rtit').innerHTML='Classificação por usuário'+(rkPer==='tudo'?'':` – ${esc(rotuloPeriodo())}`);
+  $('#rinfo').textContent=rkPer==='tudo'?'':`Mostra as notas registradas ${rkPer==='dia'?'neste dia':'neste mês'}, na data em que foram emitidas ou removidas. Notas anteriores ao registro por data só aparecem em "Todo o período". Uma nota removida pode ter sido emitida em outro dia, então "Válidas" aqui é emitidas − removidas do período.${rkAtu&&rkDados?` Atualizado às ${new Date(rkAtu).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}.`:''}`;
+}
 function renderRank(){
   const v={emitidas:nEmit,canceladas:nCanc,validas:nVal}[rkOrd];
   const arr=[...L].sort((a,b)=>v(b)-v(a)||nEmit(b)-nEmit(a)||(a.nome||'').localeCompare(b.nome||''));
@@ -327,7 +503,8 @@ function renderRank(){
   document.querySelectorAll('[data-r]').forEach(b=>b.classList.toggle('on',b.dataset.r===rkOrd));
   const max=Math.max(1,...arr.map(v));
   const pos=i=>`<span class="pos${i<3?' p'+(i+1):''}">${i+1}</span>`;
-  $('#rrows').innerHTML=arr.slice(0,rkTodos?arr.length:10).map((l,i)=>`<tr>
+  const aguarda=rkPer!=='tudo'&&!rkDados;
+  $('#rrows').innerHTML=aguarda?`<tr class="vz"><td colspan="5">${rkErro?esc(rkErro):'Carregando…'}</td></tr>`:arr.slice(0,rkTodos?arr.length:10).map((l,i)=>`<tr>
     <td data-l="Posição">${pos(i)}</td>
     <td data-l="Usuário"><div class="ucell"><span class="un">${esc(l.nome)||'Sem nome'}</span><span class="barra"><i style="width:${Math.round(v(l)/max*100)}%"></i></span></div></td>
     <td data-l="Emitidas">${nEmit(l)}</td><td data-l="Removidas">${nCanc(l)}</td><td data-l="Válidas"><b>${nVal(l)}</b></td></tr>`).join('')
@@ -336,6 +513,17 @@ function renderRank(){
 }
 $('#rtabs').onclick=e=>{const b=e.target.closest('[data-r]');if(b){rkOrd=b.dataset.r;renderRank()}};
 $('#rmais').onclick=()=>{rkTodos=!rkTodos;renderRank()};
+$('#rper').onclick=e=>{const b=e.target.closest('[data-p]');if(!b||b.dataset.p===rkPer)return;rkPer=b.dataset.p;rkDados=null;carregarPeriodo()};
+$('#rmes').onchange=e=>{if(mesOk(e.target.value)){rkMes=e.target.value;carregarPeriodo()}};
+$('#rdia').onchange=e=>{if(diaOk(e.target.value)){rkDia=e.target.value;carregarPeriodo()}};
+$('#rprev').onclick=()=>{if(rkPer==='mes')rkMes=somaMes(mesOk(rkMes)?rkMes:mesS(),-1);else rkDia=somaDia(diaOk(rkDia)?rkDia:hojeS(),-1);carregarPeriodo()};
+$('#rnext').onclick=()=>{if(rkPer==='mes')rkMes=somaMes(mesOk(rkMes)?rkMes:mesS(),1);else rkDia=somaDia(diaOk(rkDia)?rkDia:hojeS(),1);carregarPeriodo()};
+$('#rhoje').onclick=()=>{rkMes=mesS();rkDia=hojeS();carregarPeriodo()};
+$('#ratu').onclick=carregarPeriodo;
+async function apagarRegistros(c){ // histórico diário de uma licença (usado ao excluir a senha)
+  const sn=await getDocs(query(collection(db,'registro_dia'),where('codigo','==',c)));
+  for(let i=0;i<sn.docs.length;i+=400){const b=writeBatch(db);sn.docs.slice(i,i+400).forEach(d=>b.delete(d.ref));await b.commit()}
+}
 function askNome(atual){return new Promise(r=>{const d=$('#dlg'),i=$('#dtx');
   $('#dt').textContent='Renomear usuário';$('#dm').textContent='Novo nome para esta senha:';$('#di').hidden=true;i.hidden=false;i.value=atual;
   d.onclose=()=>{i.hidden=true;r(d.returnValue==='ok'?i.value:null)};d.showModal();i.select()})}
@@ -367,7 +555,7 @@ $('#rows').onclick=async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,c=b.dataset.c;
   try{
     if(a==='copiar')return copiar(c);
-    if(a==='excluir'){if(!await ask('Excluir senha',`A senha ${c} será removida e perderá o acesso imediatamente.`))return;await deleteDoc(lic(c));toast('Senha excluída')}
+    if(a==='excluir'){if(!await ask('Excluir senha',`A senha ${c} será removida e perderá o acesso imediatamente. O histórico de notas por dia dela também será apagado.`))return;await apagarRegistros(c);await deleteDoc(lic(c));toast('Senha excluída')}
     else if(a==='renomear'){const n=await askNome(L.find(x=>x.codigo===c)?.nome||'');if(n===null)return;
       await updateDoc(lic(c),{nome:n.trim().slice(0,60)});toast('Nome atualizado')}
     else if(a==='renovar'){const d=await ask('Renovar senha','Quantos dias adicionar?',30);if(!d)return;
@@ -390,16 +578,334 @@ $('#lista').onclick=e=>{const s=e.target.closest('[data-c]');if(s)copiar(s.datas
 $('#copall').onclick=()=>copiar([...document.querySelectorAll('#lista [data-c]')].map(s=>s.dataset.c).join('\n'));
 setInterval(()=>{if(L.length)render()},60000);
 
+// ---------- Cálculos de INSS / IRRF (Firestore: config/calculos; o Worker lê este documento) ----------
+const CALC_PAD={ano_referencia:0,inss:{aliquota:.11,limite_base:8475.55,teto:932.31},
+  irrf:{faixas:[{limite:2428.80,aliquota:0,deducao:0},{limite:2826.65,aliquota:.075,deducao:182.16},{limite:3751.05,aliquota:.15,deducao:394.16},
+    {limite:4664.68,aliquota:.225,deducao:675.49},{limite:null,aliquota:.275,deducao:908.73}]}};
+let CALC,calcSujo=false;   // CALC: undefined = carregando · null = nunca salvo no painel · objeto = salvo
+const anoAtual=()=>new Date().getFullYear();
+const moeda=n=>Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pctStr=n=>String(+(n*100).toFixed(4)).replace('.',',');
+const arred2=n=>Math.round((n+Number.EPSILON)*100)/100;
+// aceita "8.475,55", "8475,55" e "8475.55"; din=true trata "8.475" como milhar
+const numBR=(t,din)=>{t=String(t??'').trim().replace(/^R\$\s*/,'').replace(/\s/g,'');if(!t)return NaN;
+  if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');else if(din&&/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');
+  return/^-?\d+(\.\d+)?$/.test(t)?Number(t):NaN};
+
+function resetEstado(){CALC=undefined;calcSujo=false;D1=null;D1erro='';DIAS=null;rkDados=null;rkErro='';rkCarr=false;rkSeq++;
+  $('#aviso').hidden=true;$('#sb-calc').hidden=true}
+function iniciarConfig(){
+  unsubCfg=onSnapshot(doc(db,'config','calculos'),sn=>{CALC=sn.exists()?sn.data():null;avisoCalc();if(!calcSujo)preencherCalc(CALC||CALC_PAD);metaCalc()},
+    err=>toast(msgErro(err),1));
+}
+function statusCalc(){
+  if(CALC===undefined)return null;
+  const d=new Date(),ano=d.getFullYear(),ref=CALC&&CALC.ano_referencia;
+  if(!ref)return{n:'sem',c:'am',t:'As tabelas de INSS e IRRF ainda não foram registradas no painel: o Worker está usando os valores embutidos nele. Revise os valores e salve para informar o ano de referência.'};
+  if(ano>ref)return{n:'venc',c:'vm',t:`A base de cálculo de INSS e IRRF está desatualizada: as tabelas são de ${ref} e já estamos em ${ano}. Confira os valores novos e atualize.`};
+  if(ano===ref&&d.getMonth()===11)return{n:'aviso',c:'am',t:`O ano de ${ref} está acabando. Confira se há novas tabelas de INSS e IRRF para ${ref+1} e prepare a atualização.`};
+  return{n:'ok',c:'vd',t:`Tabelas de ${ref} em uso. O painel avisa quando o ano virar.`};
+}
+function avisoCalc(){
+  const st=statusCalc(),a=$('#aviso'),sb=$('#sb-calc'),cs=$('#cstat');
+  const alerta=!!st&&st.n!=='ok';
+  sb.hidden=!alerta;sb.className='sb'+(st&&st.n==='venc'?' vm':'');
+  a.hidden=!alerta||vistaAtual==='calculos';
+  if(alerta){a.className='aviso '+st.c;a.innerHTML=`<span>${esc(st.t)}</span><button class="btn sec sm" type="button" data-ir="calculos">Atualizar tabelas</button>`}
+  cs.hidden=!st;if(st){cs.className='aviso '+st.c;cs.textContent=st.t}
+}
+$('#aviso').onclick=e=>{if(e.target.closest('[data-ir]')){location.hash='#calculos'}};
+function metaCalc(){
+  const c=CALC;$('#c-meta').textContent=c&&c.atualizado_em?`Última atualização: ${new Date(c.atualizado_em).toLocaleString('pt-BR')}${c.atualizado_por?' por '+c.atualizado_por:''}.`:'';
+}
+function linhaFaixa(f,ultima){
+  return`<tr><td data-l="Base até (R$)"><input class="fl" inputmode="decimal" autocomplete="off" aria-label="Base até (R$)" value="${ultima?'':esc(moeda(f.limite))}"${ultima?' disabled placeholder="Sem limite"':''}></td>
+  <td data-l="Alíquota (%)"><input class="fa" inputmode="decimal" autocomplete="off" aria-label="Alíquota (%)" value="${esc(pctStr(f.aliquota))}"></td>
+  <td data-l="Dedução (R$)"><input class="fd" inputmode="decimal" autocomplete="off" aria-label="Dedução (R$)" value="${esc(moeda(f.deducao))}"></td>
+  <td data-l="">${ultima?'':'<button type="button" class="btn sec sm" data-rm>Remover</button>'}</td></tr>`;
+}
+function preencherCalc(c){
+  $('#c-ano').value=c.ano_referencia||anoAtual();
+  $('#c-aliq').value=pctStr(c.inss.aliquota);$('#c-base').value=moeda(c.inss.limite_base);$('#c-teto').value=moeda(c.inss.teto);
+  const f=c.irrf.faixas;$('#c-faixas').innerHTML=f.map((x,i)=>linhaFaixa(x,i===f.length-1)).join('');
+  calcSujo=false;$('#c-msg').textContent='';atualizarCalc();
+}
+function lerFormCalc(){
+  const ano=Math.floor(+$('#c-ano').value);
+  if(!(ano>=2000&&ano<=2100))return{erro:'Informe o ano de referência (por exemplo, 2027).'};
+  const aliq=numBR($('#c-aliq').value,0),base=numBR($('#c-base').value,1),teto=numBR($('#c-teto').value,1);
+  if(!(aliq>=0&&aliq<=100))return{erro:'INSS: a alíquota deve estar entre 0 e 100%.'};
+  if(!(base>0))return{erro:'INSS: informe o limite da base.'};
+  if(!(teto>=0))return{erro:'INSS: informe o teto.'};
+  const rows=[...document.querySelectorAll('#c-faixas tr')];
+  if(!rows.length)return{erro:'IRRF: cadastre ao menos uma faixa.'};
+  const faixas=[];let ant=-1;
+  for(let i=0;i<rows.length;i++){
+    const r=rows[i],ult=i===rows.length-1,n=i+1;
+    const lim=ult?null:numBR(r.querySelector('.fl').value,1),a=numBR(r.querySelector('.fa').value,0),d=numBR(r.querySelector('.fd').value,1);
+    if(!ult&&!(lim>0))return{erro:`IRRF, faixa ${n}: informe o limite da base (R$).`};
+    if(!ult&&lim<=ant)return{erro:`IRRF, faixa ${n}: o limite precisa ser maior que o da faixa anterior.`};
+    if(!(a>=0&&a<=100))return{erro:`IRRF, faixa ${n}: a alíquota deve estar entre 0 e 100%.`};
+    if(!(d>=0))return{erro:`IRRF, faixa ${n}: informe a dedução (R$).`};
+    faixas.push({limite:lim,aliquota:Math.round(a*1e4)/1e6,deducao:Math.round(d*100)/100});if(!ult)ant=lim;
+  }
+  return{cfg:{ano_referencia:ano,inss:{aliquota:Math.round(aliq*1e4)/1e6,limite_base:Math.round(base*100)/100,teto:Math.round(teto*100)/100},irrf:{faixas}}};
+}
+function atualizarCalc(){ // dica do teto + simulador
+  const r=lerFormCalc(),h=$('#c-tetoh');
+  const al=numBR($('#c-aliq').value,0),ba=numBR($('#c-base').value,1),te=numBR($('#c-teto').value,1);
+  if(al>=0&&ba>0&&te>=0){const esp=arred2(ba*al/100);h.textContent=`Limite × alíquota = R$ ${moeda(esp)}.`;h.classList.toggle('alerta',Math.abs(esp-te)>0.011)}else{h.textContent='';h.classList.remove('alerta')}
+  const out=$('#s-res'),bruto=numBR($('#s-bruto').value,1);
+  if(r.erro){out.innerHTML='<span class="hint">Corrija os campos acima para simular.</span>';return}
+  if(!(bruto>=0)){out.innerHTML='<span class="hint">Informe o valor bruto.</span>';return}
+  const c=r.cfg,inss=arred2(bruto>c.inss.limite_base?c.inss.teto:bruto*c.inss.aliquota);
+  const baseIR=$('#s-desc').checked?arred2(bruto-inss):bruto;let irrf=0;
+  for(const f of c.irrf.faixas){if(f.limite===null||baseIR<=f.limite){irrf=Math.max(baseIR*f.aliquota-f.deducao,0);break}}
+  irrf=arred2(irrf);
+  out.innerHTML=`<div><small>INSS</small><b>R$ ${moeda(inss)}</b></div><div><small>Base do IRRF</small><b>R$ ${moeda(baseIR)}</b></div><div><small>IRRF</small><b>R$ ${moeda(irrf)}</b></div>`;
+}
+const sujo=()=>{calcSujo=true;$('#c-msg').textContent='';atualizarCalc()};
+$('#v-calculos').addEventListener('input',e=>{if(e.target.closest('#s-bruto,#s-desc'))atualizarCalc();else if(e.target.matches('input'))sujo()});
+$('#c-add').onclick=()=>{ // nova faixa antes da última (que é a "sem limite")
+  const tb=$('#c-faixas'),ult=tb.lastElementChild,tmp=document.createElement('tbody');
+  tmp.innerHTML=linhaFaixa({limite:0,aliquota:0,deducao:0},false);const tr=tmp.firstElementChild;
+  tr.querySelector('.fl').value='';tr.querySelector('.fa').value='';tr.querySelector('.fd').value='';
+  ult?tb.insertBefore(tr,ult):tb.appendChild(tr);tr.querySelector('.fl').focus();sujo();
+};
+$('#c-faixas').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;b.closest('tr').remove();sujo()};
+async function salvarCalc(forcarAno){
+  const m=$('#c-msg');m.textContent='';
+  if(forcarAno)$('#c-ano').value=anoAtual();
+  const r=lerFormCalc();if(r.erro){m.textContent=r.erro;return}
+  if(!await ask('Salvar tabelas',`As tabelas de INSS e IRRF de ${r.cfg.ano_referencia} serão usadas nos próximos cálculos da extensão. Confirmar?`))return;
+  try{await setDoc(doc(db,'config','calculos'),{...r.cfg,atualizado_em:Date.now(),atualizado_por:auth.currentUser?.email||''});
+    calcSujo=false;toast('Tabelas salvas. O Worker passa a usar em até 1 minuto.')}
+  catch(err){toast(msgErro(err),1)}
+}
+$('#c-salvar').onclick=()=>salvarCalc(false);
+$('#c-conf').onclick=()=>salvarCalc(true);
+$('#c-desc').onclick=()=>preencherCalc(CALC||CALC_PAD);
+
+// ---------- Banco de dados ----------
+const WORKER='https://amem.dw0mc7.workers.dev';
+async function api(caminho,{method='GET',body}={}){ // rotas /admin do Worker: exigem o login do painel (perfil adm)
+  const u=auth.currentUser;if(!u)throw new Error('Sessão encerrada. Entre de novo.');
+  let r;
+  try{r=await fetch(WORKER+'/admin'+caminho,{method,headers:{Authorization:'Bearer '+await u.getIdToken(),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined})}
+  catch{throw new Error('Sem conexão com o Worker.')}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||j.ok===false)throw new Error(j.erro||(r.status===404?'O Worker ainda não tem as rotas de administração. Publique a versão nova do worke.js.':`Erro ${r.status} no Worker.`));
+  return j;
+}
+const dig=t=>String(t??'').replace(/\D/g,'');
+const fmtDoc=t=>{const d=dig(t);return d.length===11?d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'):d.length===14?d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5'):String(t??'')};
+const semAcento=t=>String(t??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const cmp=(a,b)=>String(a).localeCompare(String(b),'pt-BR',{sensitivity:'base'});
+let D1=null,D1erro='',D1carr=false,DIAS=null,DIASerro='',diasMes=mesS(),diasSeq=0,bTab='tomadores',bTipo='todos';
+const bQ={},bPg={},PG=25;
+
+async function carregarD1(){
+  if(D1carr)return;D1carr=true;D1erro='';
+  try{const j=await api('/tudo');D1={descricoes:j.descricoes||[],atalhos:j.atalhos_tomador||[],profissoes:j.profissoes||[]}}
+  catch(err){D1=null;D1erro=err.message}
+  D1carr=false;if(vistaAtual==='banco')montarBanco(true);
+}
+async function carregarDias(){
+  const seq=++diasSeq;DIAS=null;DIASerro='';if(vistaAtual==='banco'&&bTab==='dias')renderTabela();
+  try{
+    const col=collection(db,'registro_dia');
+    const q=mesOk(diasMes)?query(col,where('dia','>=',diasMes+'-01'),where('dia','<=',diasMes+'-31'),orderBy('dia','desc')):query(col,orderBy('dia','desc'),limit(2000));
+    const sn=await getDocs(q);if(seq!==diasSeq)return;DIAS=sn.docs.map(d=>({id:d.id,...d.data()}));
+  }catch(err){if(seq!==diasSeq)return;DIASerro=msgErro(err)}
+  if(vistaAtual==='banco'&&bTab==='dias')renderTabela();
+}
+const nomeLic=c=>(L.find(x=>x.codigo===c)||{}).nome||'';
+
+// diálogo de formulário genérico: salvar(valores) lança Error para mostrar o motivo sem fechar
+function formDlg({titulo,texto='',campos=[],ok='Salvar',perigo=false,salvar}){
+  return new Promise(res=>{
+    const d=$('#dlgf'),f=$('#dlgf-f'),b=$('#dlgf-ok');let feito=false;
+    $('#dlgf-t').textContent=titulo;$('#dlgf-m').textContent=texto;$('#dlgf-m').hidden=!texto;$('#dlgf-e').textContent='';
+    b.textContent=ok;b.className='btn'+(perigo?' perigo':'');b.disabled=false;
+    $('#dlgf-c').innerHTML=campos.map((c,i)=>{const id='ff'+i;
+      if(c.tipo==='chk')return`<label class="chk"><input type="checkbox" id="${id}"${c.val?' checked':''}>${esc(c.rot)}</label>`;
+      const at=`id="${id}"${c.req?' required':''}${c.max?` maxlength="${c.max}"`:''}${c.ro?' readonly':''}`;
+      const campo=c.tipo==='area'?`<textarea ${at}>${esc(c.val)}</textarea>`:`<input ${at}${c.tipo==='num'?' type="number" min="0" step="1" inputmode="numeric"':''} value="${esc(c.val)}" autocomplete="off">`;
+      return`<label for="${id}">${esc(c.rot)}</label>${campo}${c.dica?`<p class="hint" style="margin:-8px 0 12px">${esc(c.dica)}</p>`:''}`}).join('');
+    f.onsubmit=async e=>{e.preventDefault();
+      const v={};campos.forEach((c,i)=>{const el=$('#ff'+i);v[c.k]=c.tipo==='chk'?el.checked:c.tipo==='num'?Math.max(0,Math.floor(+el.value||0)):el.value.trim()});
+      b.disabled=true;$('#dlgf-e').textContent='';
+      try{await salvar(v);feito=true;d.close()}catch(err){$('#dlgf-e').textContent=err.message||'Erro inesperado.';b.disabled=false}};
+    $('#dlgf-x').onclick=()=>d.close();
+    d.onclose=()=>res(feito);
+    d.showModal();const p=d.querySelector('input:not([readonly]),textarea');if(p)p.focus();
+  });
+}
+const apos=async(ok,msg,recarregar)=>{if(!ok)return;toast(msg);await recarregar()};
+const recarregaD1=async()=>{D1=null;await carregarD1()};
+
+const ABAS={
+  tomadores:{ph:'Pesquisar palavra-chave, CNPJ ou nome',nv:'Novo tomador',vazio:'Nenhum tomador encontrado.',
+    dados:()=>D1&&D1.atalhos,ord:(a,b)=>cmp(a.keyword,b.keyword),busca:l=>`${l.keyword} ${l.cnpj} ${l.nome}`,id:l=>l.keyword,
+    cols:[['Palavra-chave',l=>`<span class="tk">${esc(l.keyword)}</span>`],['CNPJ',l=>esc(fmtDoc(l.cnpj))],['Nome',l=>esc(l.nome)||'—']],
+    csv:[['palavra_chave',l=>l.keyword],['cnpj',l=>l.cnpj],['nome',l=>l.nome]],
+    abrir:l=>formDlg({titulo:l?'Editar tomador':'Novo tomador',campos:[
+        {k:'keyword',rot:'Palavra-chave',val:l?l.keyword:'',req:1,max:40,dica:'Atalho digitado na extensão. Sem espaços; fica em minúsculas.'},
+        {k:'cnpj',rot:'CNPJ do tomador',val:l?l.cnpj:'',req:1,max:30},
+        {k:'nome',rot:'Nome / razão social',val:l?l.nome:'',max:120}],
+      salvar:async v=>{const keyword=v.keyword.toLowerCase().replace(/\s+/g,'');if(!keyword)throw new Error('Informe a palavra-chave.');
+        const body={keyword,cnpj:v.cnpj,nome:v.nome};
+        if(l)await api('/atalhos/'+encodeURIComponent(l.keyword),{method:'PUT',body});else await api('/atalhos',{method:'POST',body})}
+    }).then(ok=>apos(ok,l?'Tomador atualizado':'Tomador cadastrado',recarregaD1)),
+    excluir:async l=>{if(!await ask('Excluir tomador',`O atalho "${l.keyword}" (${l.nome||l.cnpj}) será removido.`))return;
+      try{await api('/atalhos/'+encodeURIComponent(l.keyword),{method:'DELETE'});toast('Tomador excluído');await recarregaD1()}catch(err){toast(err.message,1)}}},
+  profissoes:{ph:'Pesquisar profissão',nv:'Nova profissão',vazio:'Nenhuma profissão encontrada.',
+    dados:()=>D1&&D1.profissoes,ord:(a,b)=>cmp(a.nome,b.nome),busca:l=>l.nome,id:l=>l.nome,
+    cols:[['Profissão',l=>`<span class="un">${esc(l.nome)}</span>`]],csv:[['profissao',l=>l.nome]],
+    abrir:l=>formDlg({titulo:l?'Renomear profissão':'Nova profissão',campos:[{k:'nome',rot:'Nome da profissão',val:l?l.nome:'',req:1,max:80}],
+      salvar:async v=>{if(l)await api('/profissoes/'+encodeURIComponent(l.nome),{method:'PUT',body:{novoNome:v.nome}});else await api('/profissoes',{method:'POST',body:{nome:v.nome}})}
+    }).then(ok=>apos(ok,l?'Profissão atualizada':'Profissão cadastrada',recarregaD1)),
+    excluir:async l=>{if(!await ask('Excluir profissão',`"${l.nome}" será removida da lista da extensão.`))return;
+      try{await api('/profissoes/'+encodeURIComponent(l.nome),{method:'DELETE'});toast('Profissão excluída');await recarregaD1()}catch(err){toast(err.message,1)}}},
+  descricoes:{ph:'Pesquisar CPF/CNPJ, nome ou descrição',nv:'Nova descrição',vazio:'Nenhuma descrição encontrada.',
+    extra:()=>`<select id="bt" aria-label="Tipo de documento"><option value="todos">CPF e CNPJ</option><option value="cpf">Só CPF</option><option value="cnpj">Só CNPJ</option></select>`,
+    bind:()=>{const t=$('#bt');t.value=bTipo;t.onchange=()=>{bTipo=t.value;bPg.descricoes=0;renderTabela()}},
+    filtro:l=>bTipo==='todos'||(bTipo==='cpf'?dig(l.cpf).length===11:dig(l.cpf).length===14),
+    dados:()=>D1&&D1.descricoes,ord:(a,b)=>cmp(a.cpf,b.cpf)||cmp(a.nome,b.nome),busca:l=>`${l.cpf} ${fmtDoc(l.cpf)} ${l.nome} ${l.descricao}`,id:l=>l.cpf+'|'+l.nome,
+    cols:[['CPF / CNPJ',l=>`<span class="tk">${esc(fmtDoc(l.cpf))}</span>`],['Nome',l=>esc(l.nome)],
+      ['Descrição',l=>`<span class="trunc" style="display:block" title="${esc(l.descricao)}">${esc(l.descricao)}</span>`],
+      ['Atualizada em',l=>l.atualizado_em?esc(new Date(l.atualizado_em).toLocaleDateString('pt-BR')):'—']],
+    csv:[['cpf_cnpj',l=>l.cpf],['nome',l=>l.nome],['descricao',l=>l.descricao],['atualizado_em',l=>l.atualizado_em||'']],
+    abrir:l=>formDlg({titulo:l?'Editar descrição':'Nova descrição',campos:[
+        {k:'cpf',rot:'CPF / CNPJ',val:l?fmtDoc(l.cpf):'',req:1,max:20,ro:!!l,dica:l?'O CPF/CNPJ não pode ser alterado. Para mudar, exclua e cadastre de novo.':'Cada CPF/CNPJ pode ter até 3 descrições.'},
+        {k:'nome',rot:'Nome da descrição',val:l?l.nome:'',req:1,max:80},
+        {k:'descricao',rot:'Texto da descrição',val:l?l.descricao:'',req:1,max:2000,tipo:'area'}],
+      salvar:async v=>{const cpf=dig(v.cpf);if(![11,14].includes(cpf.length))throw new Error('Informe um CPF (11 dígitos) ou CNPJ (14 dígitos).');
+        await api(`/descricoes/${cpf}/entrada`,{method:'POST',body:{nomeOriginal:l?l.nome:null,novoNome:v.nome,descricao:v.descricao}})}
+    }).then(ok=>apos(ok,l?'Descrição atualizada':'Descrição cadastrada',recarregaD1)),
+    excluir:async l=>{if(!await ask('Excluir descrição',`"${l.nome}" de ${fmtDoc(l.cpf)} será removida.`))return;
+      try{await api(`/descricoes/${dig(l.cpf)}/entrada/${encodeURIComponent(l.nome)}`,{method:'DELETE'});toast('Descrição excluída');await recarregaD1()}catch(err){toast(err.message,1)}}},
+  dias:{ph:'Pesquisar usuário ou código',vazio:'Nenhum registro neste período.',
+    extra:()=>`<button class="btn sec sm" id="bmp" type="button" aria-label="Mês anterior">‹</button><input id="bm" type="month" value="${esc(diasMes)}" aria-label="Mês" placeholder="AAAA-MM"><button class="btn sec sm" id="bmn" type="button" aria-label="Próximo mês">›</button>`,
+    bind:()=>{const ir=m=>{diasMes=m;bPg.dias=0;$('#bm').value=m;carregarDias()};
+      $('#bm').onchange=e=>ir(mesOk(e.target.value)?e.target.value:'');
+      $('#bmp').onclick=()=>ir(somaMes(mesOk(diasMes)?diasMes:mesS(),-1));$('#bmn').onclick=()=>ir(somaMes(mesOk(diasMes)?diasMes:mesS(),1));
+      if(DIAS===null&&!DIASerro)carregarDias()},
+    dados:()=>DIAS,ord:(a,b)=>cmp(b.dia,a.dia)||cmp(nomeLic(a.codigo),nomeLic(b.codigo)),busca:l=>`${l.codigo} ${nomeLic(l.codigo)} ${l.dia} ${dataBR(l.dia)}`,id:l=>l.id,
+    cols:[['Dia',l=>esc(dataBR(l.dia))],['Usuário',l=>esc(nomeLic(l.codigo))||'<span class="hint">licença excluída</span>'],['Código',l=>`<span class="tk">${esc(l.codigo)}</span>`],
+      ['Emitidas',l=>l.emitidas||0],['Removidas',l=>l.canceladas||0]],
+    csv:[['dia',l=>l.dia],['usuario',l=>nomeLic(l.codigo)],['codigo',l=>l.codigo],['emitidas',l=>l.emitidas||0],['removidas',l=>l.canceladas||0]],
+    abrir:l=>formDlg({titulo:'Editar notas do dia',texto:`${nomeLic(l.codigo)||l.codigo} · ${dataBR(l.dia)}`,campos:[
+        {k:'e',rot:'Emitidas',val:l.emitidas||0,tipo:'num'},{k:'c',rot:'Removidas',val:l.canceladas||0,tipo:'num'},
+        {k:'aj',rot:'Ajustar também o total da licença (ranking "Todo o período")',val:true,tipo:'chk'}],
+      salvar:async v=>{const de=v.e-(l.emitidas||0),dc=v.c-(l.canceladas||0),b=writeBatch(db);
+        b.update(doc(db,'registro_dia',l.id),{emitidas:v.e,canceladas:v.c});
+        if(v.aj&&(de||dc)&&L.some(x=>x.codigo===l.codigo))b.update(lic(l.codigo),{emitidas:increment(de),canceladas:increment(dc)});
+        await b.commit()}
+    }).then(ok=>apos(ok,'Registro atualizado',carregarDias)),
+    excluir:l=>formDlg({titulo:'Excluir registro do dia',texto:`${nomeLic(l.codigo)||l.codigo} · ${dataBR(l.dia)}: ${l.emitidas||0} emitida(s) e ${l.canceladas||0} removida(s).`,ok:'Excluir',perigo:true,
+      campos:[{k:'aj',rot:'Descontar também do total da licença',val:true,tipo:'chk'}],
+      salvar:async v=>{const b=writeBatch(db);b.delete(doc(db,'registro_dia',l.id));
+        if(v.aj&&L.some(x=>x.codigo===l.codigo))b.update(lic(l.codigo),{emitidas:increment(-(l.emitidas||0)),canceladas:increment(-(l.canceladas||0))});
+        await b.commit()}
+    }).then(ok=>apos(ok,'Registro excluído',carregarDias))}
+};
+function montarBanco(manter){
+  document.querySelectorAll('[data-b]').forEach(b=>b.classList.toggle('on',b.dataset.b===bTab));
+  $('#bz-bk').hidden=bTab!=='backup';$('#bz-tab').hidden=bTab==='backup';
+  if(bTab==='backup'){renderBackup();return}
+  if(bTab!=='dias'&&!D1&&!D1carr&&!D1erro)carregarD1();
+  const A=ABAS[bTab];
+  if(!(manter&&$('#bq')&&$('#bq').dataset.t===bTab)){
+    $('#btools').innerHTML=`<div class="l"><input id="bq" data-t="${bTab}" type="search" placeholder="${esc(A.ph)}" value="${esc(bQ[bTab]||'')}" aria-label="Pesquisar">${A.extra?A.extra():''}</div>
+      <div class="l">${A.nv?`<button class="btn sm" id="bnovo" type="button">${esc(A.nv)}</button>`:''}<button class="btn sec sm" id="bcsv" type="button">Exportar CSV</button></div>`;
+    $('#bhead').innerHTML='<tr>'+A.cols.map(c=>`<th>${c[0]}</th>`).join('')+'<th>Ações</th></tr>';
+    $('#bq').oninput=e=>{bQ[bTab]=e.target.value;bPg[bTab]=0;renderTabela()};
+    if(A.bind)A.bind();
+    const n=$('#bnovo');if(n)n.onclick=()=>A.abrir(null);
+    $('#bcsv').onclick=()=>exportarCSV(A);
+  }
+  renderTabela();
+}
+function listaFiltrada(A){
+  const d=A.dados();if(!d)return null;const q=semAcento(bQ[bTab]||'');
+  return d.filter(l=>(!q||semAcento(A.busca(l)).includes(q))&&(!A.filtro||A.filtro(l))).sort(A.ord);
+}
+function renderTabela(){
+  const A=ABAS[bTab],rows=listaFiltrada(A),cols=A.cols.length+1,corpo=$('#brows'),pg=$('#bpg');
+  if(!rows){const erro=bTab==='dias'?DIASerro:D1erro;
+    corpo.innerHTML=`<tr class="vz"><td colspan="${cols}">${erro?esc(erro):'Carregando…'}</td></tr>`;
+    pg.innerHTML=erro?'<button class="btn sec sm" id="btent" type="button">Tentar de novo</button>':'';
+    const t=$('#btent');if(t)t.onclick=()=>{if(bTab==='dias'){DIASerro='';carregarDias()}else{D1erro='';carregarD1()}};return}
+  const total=rows.length,pgs=Math.max(1,Math.ceil(total/PG));bPg[bTab]=Math.min(bPg[bTab]||0,pgs-1);
+  const ini=bPg[bTab]*PG;
+  corpo.innerHTML=rows.slice(ini,ini+PG).map(l=>{const k=esc(A.id(l));
+    return`<tr>${A.cols.map(c=>`<td data-l="${c[0]}">${c[1](l)}</td>`).join('')}<td data-l="Ações"><div class="acts"><button type="button" data-a="editar" data-k="${k}">Editar</button><button type="button" class="del" data-a="excluir" data-k="${k}">Excluir</button></div></td></tr>`}).join('')
+    ||`<tr class="vz"><td colspan="${cols}">${esc(A.vazio)}</td></tr>`;
+  pg.innerHTML=`<span>${total.toLocaleString('pt-BR')} registro(s)${bTab==='dias'&&!mesOk(diasMes)?' (até 2.000 mais recentes)':''}</span>`+
+    (pgs>1?`<button class="btn sec sm" id="bpa" type="button"${bPg[bTab]===0?' disabled':''}>Anterior</button><span>${bPg[bTab]+1} / ${pgs}</span><button class="btn sec sm" id="bpn" type="button"${bPg[bTab]>=pgs-1?' disabled':''}>Próxima</button>`:'');
+  const a=$('#bpa'),n=$('#bpn');if(a)a.onclick=()=>{bPg[bTab]--;renderTabela()};if(n)n.onclick=()=>{bPg[bTab]++;renderTabela()};
+}
+$('#brows').onclick=async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const A=ABAS[bTab],l=(A.dados()||[]).find(x=>A.id(x)===b.dataset.k);if(!l)return;
+  try{b.dataset.a==='editar'?await A.abrir(l):await A.excluir(l)}catch(err){toast(err.message,1)}
+};
+$('#btabs').onclick=e=>{const b=e.target.closest('[data-b]');if(!b||b.dataset.b===bTab)return;bTab=b.dataset.b;montarBanco()};
+
+// ---------- Exportar CSV e backup completo ----------
+function baixar(nome,texto,tipo){
+  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([texto],{type:tipo}));
+  a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
+}
+const stamp=()=>{const d=new Date();return`${ymd(d)}-${pad(d.getHours())}${pad(d.getMinutes())}`};
+function exportarCSV(A){
+  const rows=listaFiltrada(A);if(!rows||!rows.length){toast('Não há dados para exportar',1)}
+  else{const cel=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return`"${v.replace(/"/g,'""')}"`}; // evita fórmulas ao abrir no Excel
+    baixar(`${bTab}-${stamp()}.csv`,'\ufeff'+[A.csv.map(c=>cel(c[0])).join(';'),...rows.map(l=>A.csv.map(c=>cel(c[1](l))).join(';'))].join('\r\n'),'text/csv;charset=utf-8');
+    toast(`${rows.length} linha(s) exportada(s)`)}
+}
+function renderBackup(){
+  const z=$('#bz-bk');if(!D1&&!D1carr&&!D1erro)carregarD1();
+  let ult='';try{ult=localStorage.chv_bkp||''}catch{}
+  const n=x=>D1?String(x.length):'…';
+  z.innerHTML=`<h2 style="margin-top:14px">Backup completo</h2>
+    <p class="hint">Gera um arquivo JSON com todos os dados da extensão. Guarde-o em local seguro: ele inclui os códigos de licença.</p>
+    <ul class="bkl"><li><span>Tomadores</span><b>${D1?D1.atalhos.length:'…'}</b></li><li><span>Profissões</span><b>${n(D1?D1.profissoes:[])}</b></li><li><span>Descrições</span><b>${n(D1?D1.descricoes:[])}</b></li>
+      <li><span>Licenças</span><b>${L.length}</b></li><li><span>Notas por dia</span><b>todos os registros</b></li><li><span>Tabelas de INSS e IRRF</span><b>${CALC?CALC.ano_referencia||'—':'padrão'}</b></li></ul>
+    ${D1erro?`<div class="msg">${esc(D1erro)}</div>`:''}
+    <div class="acts"><button class="btn" id="bk-go" type="button">Baixar backup (JSON)</button></div>
+    <p class="hint" style="margin-top:10px">${ult?`Último backup feito neste navegador: ${new Date(+ult).toLocaleString('pt-BR')}.`:'Nenhum backup feito neste navegador ainda.'}</p>`;
+  $('#bk-go').onclick=fazerBackup;
+}
+async function fazerBackup(){
+  const b=$('#bk-go');b.disabled=true;b.textContent='Gerando backup…';
+  try{
+    const[d1,lics,dias,cfg]=await Promise.all([api('/tudo'),getDocs(collection(db,'licencas')),getDocs(collection(db,'registro_dia')),getDoc(doc(db,'config','calculos'))]);
+    const mapa=sn=>sn.docs.map(x=>({id:x.id,...x.data()}));
+    const out={formato:'ext-ao-backup',versao:1,gerado_em:new Date().toISOString(),gerado_por:auth.currentUser.email,
+      d1:{descricoes:d1.descricoes,atalhos_tomador:d1.atalhos_tomador,profissoes:d1.profissoes},
+      firestore:{licencas:mapa(lics),registro_dia:mapa(dias),config_calculos:cfg.exists()?cfg.data():null}};
+    baixar(`backup-ext-ao-${stamp()}.json`,JSON.stringify(out,null,2),'application/json');
+    try{localStorage.chv_bkp=String(Date.now())}catch{}
+    toast('Backup gerado');renderBackup();
+  }catch(err){toast(err.message||msgErro(err),1);b.disabled=false;b.textContent='Baixar backup (JSON)'}
+}
+
 // ---------- Abas da barra lateral ----------
-const VISTAS=['ranking','senhas'];
+const VISTAS=['ranking','senhas','calculos','banco'];
+let vistaAtual='ranking';
 function irPara(v){
   if(!VISTAS.includes(v))v='ranking';
+  vistaAtual=v;
   VISTAS.forEach(x=>$('#v-'+x).hidden=x!==v);
   document.querySelectorAll('[data-v]').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
+  avisoCalc();
+  if(v==='banco'&&auth.currentUser)montarBanco();
 }
 document.querySelector('.side').onclick=e=>{const b=e.target.closest('[data-v]');if(b){history.replaceState(null,'','#'+b.dataset.v);irPara(b.dataset.v)}};
 addEventListener('hashchange',()=>irPara(location.hash.slice(1)));
 irPara(location.hash.slice(1));
+sincPeriodo();
 
 // ---------- Menu lateral recolhível ----------
 function recolher(m){
