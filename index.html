@@ -84,6 +84,8 @@ label.chk{display:flex;align-items:center;font-size:.92rem;color:var(--ink);font
 .emg button.on{border-color:var(--ac);background:var(--acs);box-shadow:0 0 0 2px var(--ac)}
 .barra{display:block;height:6px;max-width:320px;background:#EEF1EB;border-radius:99px;margin-top:6px}
 .barra i{display:block;height:100%;background:var(--ac);border-radius:99px}
+.gbar{display:block;margin-left:auto;width:min(100%,260px);height:14px;background:#EEF1EB;border-radius:99px;overflow:hidden}
+.gbar i{display:block;height:100%;background:#C9852B;border-radius:99px}
 @media(min-width:761px){.rk td:nth-child(n+3),.rk th:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}}
 
 /* ---- gerador horizontal ---- */
@@ -287,16 +289,16 @@ hr.sep{border:0;border-top:1px solid var(--ln);margin:28px 0 18px}
           <div class="stat v"><small>Notas válidas</small><b id="tv">0</b></div>
         </div>
         <section class="card rk">
-          <h2>Quantitativos</h2><p class="hint">Quem faz mais notas. “% do total” é a parte de cada usuário em todas as notas emitidas no mês.</p>
+          <h2>Porcentagem de Quantitativos</h2><p class="hint">Quem fez mais notas válidas. A porcentagem é a parte de cada usuário em todas as notas válidas do mês.</p>
           <div class="tw"><table>
-            <thead><tr><th>#</th><th>Usuário</th><th>Emitidas</th><th>% do total</th><th>Removidas</th><th>Válidas</th></tr></thead>
+            <thead><tr><th>#</th><th>Usuário</th><th>% de notas válidas</th><th>Notas válidas</th></tr></thead>
             <tbody id="eq"></tbody>
           </table></div>
         </section>
         <section class="card rk" style="margin-top:20px">
-          <h2>Erros</h2><p class="hint">Quem mais erra. “Taxa de erro” = removidas ÷ emitidas do próprio usuário; “% dos erros” é a parte dele em todas as notas removidas do mês.</p>
+          <h2>Notas inválidas</h2><p class="hint">Quem mais teve notas excluídas (erradas). A porcentagem é de notas excluídas ÷ notas emitidas do próprio usuário; o gráfico mostra essa mesma porcentagem (a escala aparece no cabeçalho da coluna).</p>
           <div class="tw"><table>
-            <thead><tr><th>#</th><th>Usuário</th><th>Taxa de erro</th><th>Removidas</th><th>Emitidas</th><th>% dos erros</th></tr></thead>
+            <thead><tr><th>#</th><th>Usuário</th><th>% de notas inválidas</th><th id="eth">Gráfico</th></tr></thead>
             <tbody id="ee"></tbody>
           </table></div>
         </section>
@@ -662,13 +664,15 @@ function renderEst(){
   if(!estDados)return;
   const d=estDados,U=d.usuarios||[],T=d.totais||{emitidas:0,canceladas:0,validas:0};
   const nm=(u,v,max)=>{const l=L.find(x=>x.codigo===u.codigo)||u;
-    return`<td data-l="Usuário"><div class="ucell"><div class="uname">${avatarHtml(l,'sm')}<span class="un">${esc(l.nome)||'Sem nome'}</span></div><span class="barra"><i style="width:${max>0?Math.round(v/max*100):0}%"></i></span></div></td>`};
+    return`<td data-l="Usuário"><div class="ucell"><div class="uname">${avatarHtml(l,'sm')}<span class="un">${esc(l.nome)||'Sem nome'}</span></div>${max===null?'':`<span class="barra"><i style="width:${max>0?Math.round(v/max*100):0}%"></i></span>`}</div></td>`};
   const pos=i=>`<span class="pos${i<3?' p'+(i+1):''}">${i+1}</span>`,cn=(a,b)=>(a.nome||'').localeCompare(b.nome||''),vz=(n,t)=>`<tr class="vz"><td colspan="${n}">${t}</td></tr>`;
   $('#te').textContent=T.emitidas.toLocaleString('pt-BR');$('#tr').textContent=T.canceladas.toLocaleString('pt-BR');$('#tv').textContent=T.validas.toLocaleString('pt-BR');
-  const q=[...U].sort((a,b)=>b.emitidas-a.emitidas||b.validas-a.validas||cn(a,b)),mq=Math.max(1,...q.map(u=>u.emitidas));
-  $('#eq').innerHTML=q.map((u,i)=>`<tr><td data-l="Posição">${pos(i)}</td>${nm(u,u.emitidas,mq)}<td data-l="Emitidas">${u.emitidas}</td><td data-l="% do total"><b>${fmtPct(u.pct_emitidas)}</b></td><td data-l="Removidas">${u.canceladas}</td><td data-l="Válidas"><b>${u.validas}</b></td></tr>`).join('')||vz(6,'Sem dados.');
-  const e=U.filter(u=>u.emitidas>0).sort((a,b)=>b.taxa_erro-a.taxa_erro||b.canceladas-a.canceladas||cn(a,b)),me=Math.max(0.1,...e.map(u=>u.taxa_erro));
-  $('#ee').innerHTML=e.map((u,i)=>`<tr><td data-l="Posição">${pos(i)}</td>${nm(u,u.taxa_erro,me)}<td data-l="Taxa de erro"><b>${fmtPct(u.taxa_erro)}</b></td><td data-l="Removidas">${u.canceladas}</td><td data-l="Emitidas">${u.emitidas}</td><td data-l="% dos erros">${fmtPct(u.pct_erros)}</td></tr>`).join('')||vz(6,'Sem dados.');
+  const q=[...U].sort((a,b)=>b.validas-a.validas||b.emitidas-a.emitidas||cn(a,b)),mq=Math.max(1,...q.map(u=>u.validas));
+  $('#eq').innerHTML=q.map((u,i)=>`<tr><td data-l="Posição">${pos(i)}</td>${nm(u,u.validas,mq)}<td data-l="% de notas válidas"><b>${fmtPct(pct(u.validas,T.validas))}</b></td><td data-l="Notas válidas">${u.validas}</td></tr>`).join('')||vz(4,'Sem dados.');
+  const ti=u=>pct(u.canceladas,u.emitidas),e=U.filter(u=>u.emitidas>0).sort((a,b)=>ti(b)-ti(a)||b.canceladas-a.canceladas||cn(a,b));
+  const teto=Math.max(10,Math.ceil(Math.max(0,...e.map(ti))/10)*10);   // escala do gráfico: mínimo 10% e sobe de dezena em dezena conforme o maior valor
+  $('#eth').textContent=`Gráfico (escala de 0 a ${teto}%)`;
+  $('#ee').innerHTML=e.map((u,i)=>`<tr><td data-l="Posição">${pos(i)}</td>${nm(u,0,null)}<td data-l="% de notas inválidas"><b>${fmtPct(ti(u))}</b></td><td data-l="Gráfico"><span class="gbar" role="img" aria-label="${fmtPct(ti(u))} de notas inválidas"><i style="width:${Math.min(100,ti(u)/teto*100).toFixed(1)}%"></i></span></td></tr>`).join('')||vz(4,'Sem dados.');
   const r=U.filter(u=>u.rapido_ms!=null).sort((a,b)=>a.rapido_ms-b.rapido_ms||cn(a,b)),sd=U.filter(u=>u.rapido_ms==null).sort(cn),mr=r.length?r[0].rapido_ms:1;
   $('#er').innerHTML=r.map((u,i)=>`<tr><td data-l="Posição">${pos(i)}</td>${nm(u,mr,u.rapido_ms)}<td data-l="Tempo médio (min:s)"><b>${fmtDur(u.rapido_ms)}</b></td><td data-l="Intervalos válidos">${u.n_intervalos}</td></tr>`).join('')
     +sd.map(u=>`<tr><td data-l="Posição"><span class="pos">–</span></td>${nm(u,0,1)}<td data-l="Tempo médio (min:s)"><span class="hint">dados insuficientes</span></td><td data-l="Intervalos válidos">${u.n_intervalos}</td></tr>`).join('')
